@@ -46,13 +46,12 @@
 \newcommand{\Cl}{\operatorname{Cl}}
 \newcommand{\Dom}{\operatorname{Dom}}
 \newcommand{\prog}[1]{\texttt{#1}}
-\newcommand{\PLACEHOLDER}[1]{\textcolor{red}{\textbf{[PLACEHOLDER: #1]}}}
 \setlist[enumerate]{label=(\alph*),leftmargin=2.2em,itemsep=0.2ex,topsep=0.4ex}
 \setlist[itemize]{leftmargin=2.2em,itemsep=0.2ex,topsep=0.4ex}
 
 \title{Collapse of repulsive self-attention dynamics\\ on spheres up to the simplex threshold,\\ with the end point on the circle}
 \author{Christoph Menge\thanks{\textbf{AI authorship disclosure.} An AI system, Claude Fable~5.2 (Anthropic), produced the mathematics, the programs and the text of this paper. Other instances of the same model refereed the proofs, the programs and the text. No person has checked the proofs. The verification status is in Section~\ref{sec:verification}, and the disclosure is at the end of that section.}}
-\date{22 December 2026\\[0.6ex]\normalsize Draft. DOI: \PLACEHOLDER{Zenodo DOI}}
+\date{22 December 2026\\[0.6ex]\normalsize DOI: \href{https://doi.org/10.5281/zenodo.25528004}{10.5281/zenodo.25528004}}
 
 \begin{document}
 \maketitle
@@ -1670,7 +1669,7 @@ The search is not a proof that the results are new.
 There are three programs, one file each.
 They are in the folder \texttt{src} of the repository of this work, \url{https://github.com/cmenge/repulsive-attention-collapse}.
 The folder \texttt{logs} of the repository has the logs of the runs for Theorems~\ref{thm:B} and~\ref{thm:circ-cert}, of the build of the Lean files of~\cite{Dun26}, and of the runs for Section~\ref{sec:endpoint}.
-An archive of the repository with this paper is on Zenodo. Its DOI is \PLACEHOLDER{Zenodo DOI}.
+An archive of the repository with this paper is on Zenodo. Its DOI is \href{https://doi.org/10.5281/zenodo.25528004}{10.5281/zenodo.25528004}.
 \begin{itemize}
 \item \prog{fable\_sphere\_threepoint.py} (Sections~\ref{sec:A} and~\ref{sec:three}).\\ sha256 \texttt{83f793f7b3efe27e5a41d226d605abf3c53f216e57039b06af76e90bc07d2bc1}.
 \item \prog{fable\_circle\_certified.py} (Section~\ref{sec:circ-verify}).\\ sha256 \texttt{cc74d76ee845c6472b552cbf7d33506e017d20457470dda0e6c3e13d23568d85}.

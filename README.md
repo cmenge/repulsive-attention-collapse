@@ -11,7 +11,7 @@ Paper, programs and logs for:
 - **Programs:** [`src/`](src/). Two programs make the computations of the computer-assisted proofs. A third program checks the identities of the proof by hand at the end point on the circle.
 - **Logs:** [`logs/`](logs/README.md). The logs of the runs that the tables and the statements of the paper use.
 - **Repository:** <https://github.com/cmenge/repulsive-attention-collapse>
-- **DOI:** **[PLACEHOLDER: Zenodo DOI]** (Zenodo record of version 0.1.0: the paper and an archive of this repository)
+- **DOI:** [10.5281/zenodo.25528004](https://doi.org/10.5281/zenodo.25528004) (Zenodo record of version 0.1.0: the paper and an archive of this repository)
 
 ## The question
 
