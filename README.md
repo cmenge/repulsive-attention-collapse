@@ -7,7 +7,7 @@ Paper, programs and logs for:
 
 **AI authorship disclosure:** An AI system, Claude Fable 5.2 (Anthropic), produced the mathematics, the programs and the text of this work. Other instances of the same model refereed the proofs, the programs and the text. No person has checked the proofs. See [AI authorship and verification disclosure](#ai-authorship-and-verification-disclosure).
 
-- **Paper:** [`paper/main.pdf`](paper/main.pdf) ([LaTeX source](paper/main.tex)), 38 pages.
+- **Paper:** [`paper/main.pdf`](paper/main.pdf) ([LaTeX source](paper/main.tex)), 39 pages.
 - **Programs:** [`src/`](src/). Two programs make the computations of the computer-assisted proofs. A third program checks the identities of the proof by hand at the end point on the circle.
 - **Logs:** [`logs/`](logs/README.md). The logs of the runs that the tables and the statements of the paper use.
 - **Repository:** <https://github.com/cmenge/repulsive-attention-collapse>
@@ -182,6 +182,11 @@ Theorems 4.6 and 5.5 are not formal proofs. They need these assumptions (Section
 
 All runs were made on one machine. A different library with certified enclosures or a proof assistant would give an independent confirmation. This was not done.
 
+Two known limits of the sphere program (Section 6.3 of the paper). They do not change a result of the paper.
+
+- The function `certify_dimension` accepts a range of `beta` that ends below `beta_c(d)`. For such a range the word `CERTIFIED` is not a proof, because the program tests the sign of the derivative in `beta` only on the given range. The command line has no option for the range. Each run of the paper used the range `[d - 2, beta_c(d)]`, and the logs show it. Do not call this function with a different range.
+- The commands `certify` and `audit` end with the exit code 0 also if a test fails. The result of a run is the printed line (`CERTIFIED`, `cover proved: True`), and not the exit code.
+
 Section 6.4 of the paper lists what is not proved. Section 6.5 gives the scope and the limits of the search for earlier proofs. The search is not a proof that the results are new.
 
 ## Credit for the method on the circle
@@ -210,8 +215,9 @@ The work had these checks:
 - Four instances of the same model were referees: three for the three parts of the work, and one for the text of the paper. Each referee instance wrote its own code and did not use the programs that it checked. The referees found no error that makes a theorem false. Their findings on errors in the text, on gaps and on overstatements are repaired. The repairs after the last pass had no further referee pass.
 - The programs have controls: wrong inputs that the verifiers must refuse. Each control is refused.
 - The same model made the search for earlier proofs. The search is not a proof that the results are new.
+- A second AI system, Gemini Neon (Google), examined the first public version of the paper and its programs on 22 December 2026. It gave a list of small points on the text and on the programs. The author instances have this list only; they have no report on the parts that Gemini Neon found correct. One instance of Claude Fable 5.2 examined each point. The points on the text were: a wrong character in the name of a program option; a missing proof that the simplex of Theorem 4.7 (c) is an exception (the statement was true); a case without a reason in the proof of Lemma A.2; a condition that Step E of Section 4.6.1 used and did not state; and inexact words for the sizes of the boxes in Section 5.3. Each of them is repaired. A proposed restriction in the proof of Lemma A.2 was not necessary. The points on the programs do not change a result of the paper, and the programs have no change. Two of these points are the known limits of the sphere program (see [Trust base and limits](#trust-base-and-limits)). The repairs for this list had no referee pass.
 
-The referees and the authors of the proofs are instances of one model. Thus the checks are not independent in the sense of a review by a second person or by a different system.
+The referees and the authors of the proofs are instances of one model. Thus the referee passes are not independent in the sense of a review by a second person or by a different system. The list of Gemini Neon is from a different system, but it is a list of small points and not a report on the correctness of the proofs.
 
 No proof of the paper has a formal verification by a proof assistant.
 

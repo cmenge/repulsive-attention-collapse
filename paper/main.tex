@@ -257,6 +257,7 @@ For $\beta \le d-2$, Theorem~\ref{thm:C} is Theorem~\ref{thm:A}.
 For $d - 2 < \beta \le \bc(d)$, it follows from an inequality for one explicit function of three variables (Theorem~\ref{thm:B}).
 The proof of this inequality is computer-assisted: exact arithmetic for a list of identities, and ball arithmetic (Arb~\cite{Joh17}) for a list of inequalities, one dimension at a time.
 For $d \ge 21$ the inequality is a conjecture (Conjecture~\ref{conj:alld}).
+The proof that the simplex of part~(c) is not linearly unstable for $\beta = \bc(d)$ uses the spectrum of the simplex in~\cite[Theorem~2.2(1)]{Men26}.
 
 Theorem~\ref{thm:C} is sharp in this sense: if $d+1$ divides $n$ and $\beta > \bc(d)$, the regular simplex with equal clusters is asymptotically stable~\cite[Theorem~2.2]{Men26}, and the initial conditions that do not collapse contain an open set.
 Thus, for $d = 3, \dots, 20$ and these $n$, the number $\bc(d)$ is the exact threshold.
@@ -803,6 +804,7 @@ Thus it is sufficient to treat the triples with $a \ge b \ge c$.
 Let $\bc = \bc(d)$.
 The numbers $r_V$, $r_T$, $\varepsilon_0$, $r_E$ and $\delta$ are rational and depend on $d$ (Table~\ref{tab:B}).
 Let $a_E = 1 - \varepsilon_0^2/2 + \varepsilon_0^4/24$.
+For each $d$ of the table, $0 < \varepsilon_0 \le 1/8$; thus $\varepsilon_0 < \pi/2$ and $127/128 < a_E < 1$.
 
 \paragraph{Step 0 (exact arithmetic on the code of the certified function).}
 The other steps use two functions of the program: \prog{P\_val} (the value of $P$) and \prog{P\_all} (the value and the four first derivatives, coded by hand).
@@ -857,9 +859,10 @@ Certified inequalities:
 \end{itemize}
 By (E1), for each $\eta$, $\Gamma$ is strictly concave with a critical point at $(0, t_0)$.
 Thus $\Gamma \le 0$, with equality only at $(0, t_0)$.
-By (E2), each triple of $\EL$ with $a \ge a_E$ and $|b - t_0| \le r_E$ is covered.
+By (E2), each number $a \in [a_E, 1]$ is $\cos\varepsilon$ for one $\varepsilon \in [0, \varepsilon_0]$.
+Thus each triple of $\EL$ with $a \ge a_E$ and $|b - t_0| \le r_E$ is covered.
 Thus $P \le 0$ there at $\beta = \bc$, with equality only at $\sE$.
-For such a triple, $|c - b| \le |b|(1 - a) + \sqrt{1 - a^2}$, and the right side is largest for $a = a_E$.
+For such a triple, $|c - b| \le |b|(1 - a) + \sqrt{1 - a^2}$, and the right side is largest for $a = a_E$, because it decreases in $a$ on $[0, 1]$ and $a_E \ge 0$.
 By (E4) the triple is in the box of (E3).
 By (E3) and the argument of Step~T, $\partial_\beta P > 0$ at this triple for each $\beta' \in [d-2, \bc]$.
 Thus $P(x; \beta) < P(x; \bc) \le 0$ for $\beta < \bc$.
@@ -932,7 +935,7 @@ The program prints \texttt{CERTIFIED} for a dimension only if Step~0, the local 
 It printed \texttt{CERTIFIED} for each $d = 3, \dots, 20$.
 The program tries a fixed list of region sizes from large to small and uses the first size that passes each local test.
 The three runs ($d = 3, \dots, 8$ with the controls; $d = 9, \dots, 12$; $d = 13, \dots, 20$) had the times 264.0~s, 108.9~s and 336.6~s.
-The option \prog{--leaves-dir} writes each list of leaves to a text file.
+The option \prog{-{}-leaves-dir} writes each list of leaves to a text file.
 The subcommand \prog{audit} made the same audit from the 18 files in new processes, with the same result.
 
 \begin{table}[ht]
@@ -1031,6 +1034,33 @@ The only linear relation of the simplex points is $\sum_b y_b = 0$, because the 
 The equilibrium condition says that $\sum_{b \ne a} m_b\, y_b$ is a multiple of $y_a$.
 Thus the weights $m_b$, $b \ne a$, are equal, for each $a$.
 Because $d + 1 \ge 4$, all the weights $m_b$ are equal.
+
+\emph{Part (c), the exception.}
+We show that the regular simplex with $d+1$ clusters of equal weight is not linearly unstable for $\beta = \bc(d)$.
+Let $X$ be this equilibrium: its different points $y_1, \dots, y_{d+1}$ have $\ip{y_a}{y_b} = -1/d$ for $a \ne b$, and each weight $m_a$ is equal to one number $m$.
+For an index $i$ let $a(i)$ be the index with $x_i = y_{a(i)}$.
+For a tangent vector $v$ at $X$ let
+\[
+\bar v_a = \frac1m \sum_{i\,:\,a(i) = a} w_i\, v_i, \qquad \eta_i = v_i - \bar v_{a(i)} .
+\]
+Then $\bar v = (\bar v_1, \dots, \bar v_{d+1})$ is a tangent vector at $y = (y_1, \dots, y_{d+1})$, each $\eta_i$ is orthogonal to $x_i$, and $\sum_{i\,:\,a(i) = a} w_i\, \eta_i = 0$ for each $a$.
+Put $v_i = \bar v_{a(i)} + \eta_i$ into~\eqref{eq:QX}.
+Each sum that has a factor $\sum_{i\,:\,a(i) = a} w_i\, \eta_i$ is $0$.
+The simplex has $\sum_b h(\ip{y_a}{y_b})\, \ip{y_a}{y_b} = e^{-\beta} - e^{\beta/d}$ for each $a$.
+Its Gram matrix has the eigenvalue $1 + 1/d$ with the multiplicity $d$.
+The $d \times d$ matrix $\sum_b y_b y_b^\top$ has the same eigenvalues that are not $0$; thus it is $(1 + 1/d)\, I$, and $\sum_{b \ne a(i)} \ip{\eta_i}{y_b}^2 = (1 + 1/d)\, |\eta_i|^2$.
+The result is, for each $\beta \ge 0$,
+\[
+Q_X(v) = m^2\, Q_Y(\bar v) + m\, e^{\beta/d}\, \bigl( e^{-s} - 1 + s \bigr) \sum_{i=1}^N w_i\, |\eta_i|^2, \qquad s = \frac{(d+1)\, \beta}{d},
+\]
+where $Q_Y$ is the form~\eqref{eq:QX} of the points $y_1, \dots, y_{d+1}$ with the weights $1$.
+The second term is at least $0$, because $e^{-s} \ge 1 - s$.
+The points $y_a$ with the weights $1$ are the regular simplex with one token at each vertex.
+By~\cite[Theorem~2.2(1)]{Men26}, each eigenvalue of the Jacobian of (SA) at this equilibrium is $0$, or a positive multiple of $d - 1 - s$, or a negative multiple of $\beta$.
+For $\beta = \bc(d)$ we have $s = d - 1$.
+Thus no eigenvalue is positive, and $Q_Y(\bar v) \ge 0$ by Lemma~\ref{lem:gradient}(c).
+Thus $Q_X(v) \ge 0$ for each tangent vector $v$.
+By Lemma~\ref{lem:gradient}(c), $X$ is not linearly unstable.
 
 \emph{Part (d).}
 For tokens ($w_i = 1$) the weight of a cluster is its number of tokens.
@@ -1260,7 +1290,7 @@ Row & range $I$ of $\beta$ & $(k_1, k_2, k_3)$ & $r_V$ & tests & leaves & $r_V$ 
 Sum &  &  &  & 25028 & 16511 &  & 35346 & 23403 \\
 \bottomrule
 \end{tabular}
-\caption{The 11 certificates of~\cite{Dun26}, in the convention of this paper ($\beta = -\beta'$), and the certified runs (Arb, precision 96 bits). $r_V$ is the half side of the square at $\widehat{\sV}$ in units of $\pi$. ``Tests'' is the number of box tests of type (N). ``Leaves'' is the number of negative leaves, that is, the number of certified inequalities of type (N). Each row is certified by each of the two engines.}
+\caption{The 11 certificates of~\cite{Dun26}, in the convention of this paper ($\beta = -\beta'$), and the certified runs (Arb, precision 96 bits). $r_V$ is the side of the square $[0, r_V]^2$ at $\widehat{\sV}$ in the coordinates $u = a/\pi$, $v = b/\pi$ (the program prints it as ``half side''). ``Tests'' is the number of box tests of type (N). ``Leaves'' is the number of negative leaves, that is, the number of certified inequalities of type (N). Each row is certified by each of the two engines.}
 \label{tab:circle}
 \end{table}
 
@@ -1317,7 +1347,7 @@ There are three tests on a box $B$; each is an inequality between balls.
 \paragraph{A regular row (rows 2 to 11).}
 Let the range be $[\beta_1, \beta_2]$.
 \begin{enumerate}
-\item[1.] \emph{The square at $\widehat{\sV}$.} Test (H) is true on $[0, r_V]^2 \times [\beta_1, \beta_2]$. With Fact~1 and the formula of Taylor on the segment from $\widehat{\sV}$ to $x$, $\widehat S(x) < 0$ for each $x \ne \widehat{\sV}$ of the square and each $\beta$ of the range.
+\item[1.] \emph{The square at $\widehat{\sV}$.} Test (H) is true on the box $[0, r_V]^2 \times [\beta_1, \beta_2]$ in $(u, v, \beta)$. The point $\widehat{\sV}$ is the corner $(u, v) = (0, 0)$ of the square. With Fact~1 and the formula of Taylor on the segment from $\widehat{\sV}$ to $x$, $\widehat S(x) < 0$ for each $x \ne \widehat{\sV}$ of the square and each $\beta$ of the range.
 \item[2.] \emph{Leaves.} A depth-first search gives a list of leaves of three kinds. An \emph{outside leaf} has a cell that does not meet $\cF$. A \emph{special leaf} has a cell in the square at $\widehat{\sV}$. A \emph{negative leaf} has test (N) true on the cell times its piece of the range of $\beta$.
 \item[3.] \emph{The audit of the cover}, with exact integers and rational numbers. Each leaf is a cell times a piece of the range. No two leaves have a common interior point. Counted in atoms of the deepest level, the leaves have as many atoms as the root. Thus the leaves cover the root. The audit tests again that the cell of each outside leaf does not meet $\cF$ and that the cell of each special leaf is in the square. The audit does not use the order of the search.
 \end{enumerate}
@@ -1329,7 +1359,8 @@ If it is a special leaf, then $\widehat S < 0$ by item~1.
 
 \paragraph{The threshold row (row 1).}
 The range is $[63/100, 2/3)$.
-The program does the work of a regular row on the closed range $[63/100, 2/3]$, with two more special boxes: a box $B_T$ that contains $\widehat{\sT}$ and a box $B_E$ that contains $\widehat{\sE}$ (half width $1/48$ in units of $\pi$).
+The program does the work of a regular row on the closed range $[63/100, 2/3]$, with two more special boxes in $(u, v)$: the box $B_T = [2/3 - \rho, 2/3] \times [2/3 - \rho, 2/3 + \rho]$, which contains $\widehat{\sT} = (2/3, 2/3)$, and the box $B_E = [0, \rho] \times [2/3 - \rho, 2/3 + \rho]$, which contains $\widehat{\sE} = (0, 2/3)$, with $\rho = 1/48$.
+The domain $\cF$ has no point with $u < 0$ or $u > 2/3$.
 Before the search it checks: Fact~7 with exact rational numbers; test (H) on $B_T$ and on $B_E$ for $\beta = 2/3$; test (D) on $B_T \times [63/100, 2/3]$ and on $B_E \times [63/100, 2/3]$.
 By the consequence of Facts 2 to 7 and test (H), with the formula of Taylor: at $\beta = 2/3$, $\widehat S(x) < 0$ for each $x \ne \widehat{\sT}$ of $B_T$ and each $x \ne \widehat{\sE}$ of $B_E$.
 By test (D): for each $x$ of the two boxes and each $\beta \in [63/100, 2/3)$, $\widehat S(x; \beta) < \widehat S(x; 2/3) \le 0$.
@@ -1550,7 +1581,7 @@ Proposition~\ref{prop:collapse} & By hand, with one cited theorem: the centre-st
 Lemma~\ref{lem:L1}, Theorems~\ref{thm:Aexact}, \ref{thm:A} & By hand. The collapse statement of Theorem~\ref{thm:A} uses Proposition~\ref{prop:collapse}. Numerical tests: subcommand \prog{check} of the sphere program. \\
 Lemma~\ref{lem:wtrace}, Propositions~\ref{prop:cert}, \ref{prop:plain}, \ref{prop:above}, Remark~\ref{rem:Kminus1} & By hand. The algebra is checked with sympy (subcommand \prog{symbolic}) and tested numerically at equilibria (subcommand \prog{check}). \\
 Theorem~\ref{thm:B} & Computer-assisted, $d = 3, \dots, 20$, one $d$ at a time. Exact arithmetic for Step~0; Arb ball arithmetic, precision 80 bits, for the other steps. Program \prog{fable\_sphere\_threepoint.py}, subcommands \prog{certify} and \prog{audit}. \\
-Theorems~\ref{thm:Cfull}, \ref{thm:C} & By hand from Theorems~\ref{thm:Aexact} and~\ref{thm:B}. Parts (b) and (d) use Proposition~\ref{prop:collapse}. \\
+Theorems~\ref{thm:Cfull}, \ref{thm:C} & By hand from Theorems~\ref{thm:Aexact} and~\ref{thm:B}. Parts (b) and (d) use Proposition~\ref{prop:collapse}. The exception of part (c) uses the cited spectrum of the regular simplex~\cite[Theorem~2.2(1)]{Men26}. \\
 Conjecture~\ref{conj:alld} & Not proved. Numerical observation for four values of $d$ (Section~\ref{sec:numsphere}). \\
 Lemmas~\ref{lem:circ-id}, \ref{lem:circ-gap}, Proposition~\ref{prop:circ-cert} & By hand. The method is that of~\cite{Dun26}. \\
 Facts 1 to 8 of Section~\ref{sec:circ-verify} & By hand (one reason for each fact) and checked with sympy: subcommand \prog{symbolic} of the circle program for Facts 1 to 5, 7 and 8; two separate sympy computations for Fact~6. Facts 1, 2, 4, 5, 7, 8 and a part of Fact~6 are in~\cite{Dun26}. \\
@@ -1612,8 +1643,12 @@ The repairs after the referee pass of the text had no second referee pass.
 Remark~\ref{rem:SAcircle} was added in these repairs.
 The reasons of Facts 1 to 8 in Section~\ref{sec:circ-verify} were added in these repairs also.
 Most of them are from the refereed report on the certificates; the instance that added them checked each fact again with a computer algebra system.
+After the first public version of this text, a second AI system gave a list of small points (see the disclosure in Section~\ref{sec:repro}).
+The repairs for this list had no referee pass.
+The largest repair is the paragraph ``Part (c), the exception'' in the proof of Theorem~\ref{thm:Cfull}.
+The instance that wrote this paragraph and the coordinating instance each tested its formula numerically, with separate code.
 
-\subsection{The trust base of the computer-assisted results}
+\subsection{The trust base of the computer-assisted results}\label{sec:trust}
 
 Theorems~\ref{thm:B} and~\ref{thm:circ-cert} are not formal proofs.
 They need these assumptions.
@@ -1629,6 +1664,15 @@ The referee of the circle confirmed all negative leaves with a different interva
 All runs were made on one machine (Apple M1 Max, macOS).
 A different library with certified enclosures or a proof assistant would give an independent confirmation.
 This was not done.
+
+\paragraph{Two known limits of the sphere program.}
+They do not change a result of this paper, and the programs have no change.
+First, the function \prog{certify\_dimension} accepts a range of $\beta$ that ends below $\bc(d)$.
+For such a range it tests the sign of $\partial_\beta P$ only on the given range, and the argument of Steps~T and~E needs this sign up to $\bc(d)$.
+Thus the word \texttt{CERTIFIED} is not a proof for such a range.
+The command line has no option for the range, and each run of this paper used the range $[d-2, \bc(d)]$; the logs show it.
+Second, the subcommands \prog{certify} and \prog{audit} end with the exit code~$0$ also if a test fails.
+The result of a run is the printed line (\texttt{CERTIFIED}, \texttt{cover proved: True}), and not the exit code.
 
 \subsection{What is not proved}\label{sec:open}
 
@@ -1719,9 +1763,11 @@ The work had these checks.
 \item Four instances of the same model were referees: three for the three parts of the work, and one for the text of this paper (Section~\ref{sec:referee}). Each referee instance wrote its own code and did not use the programs that it checked. The referees found no error that makes a theorem false; their findings on errors in the text, on gaps and on overstatements are repaired. The repairs after the last pass had no further referee pass.
 \item The programs have controls: wrong inputs that the verifiers must refuse. Each control is refused.
 \item The same model made the search for earlier proofs (Section~\ref{sec:search}). The search is not a proof that the results are new.
+\item A second AI system, Gemini Neon (Google), examined the first public version of this text and its programs on 22 December 2026. It gave a list of small points on the text and on the programs. The author instances have this list only; they have no report on the parts that Gemini Neon found correct. One instance of Claude Fable~5.2 examined each point. The points on the text were: a wrong character in the name of a program option; a missing proof that the simplex of Theorem~\ref{thm:Cfull}~(c) is an exception (the statement was true); a case without a reason in the proof of Lemma~\ref{lem:reduced}; a condition that Step~E of Section~\ref{sec:Bargument} used and did not state; and inexact words for the sizes of the boxes in Section~\ref{sec:circ-verify}. Each of them is repaired. A proposed restriction of $\epsilon$ in the proof of Lemma~\ref{lem:reduced} was not necessary. The points on the programs do not change a result of this paper, and the programs have no change. Section~\ref{sec:trust} has the two points that are limits of the sphere program.
 \end{itemize}
 The referees and the authors of the proofs are instances of one model.
-Thus the checks are not independent in the sense of a review by a second person or by a different system.
+Thus the referee passes are not independent in the sense of a review by a second person or by a different system.
+The list of Gemini Neon is from a different system, but it is a list of small points and not a report on the correctness of the proofs.
 No person has checked the proofs.
 No proof of this paper has a formal verification by a proof assistant.
 The author is responsible for the errors that are left, and corrections are welcome.
@@ -1857,7 +1903,9 @@ Let $\ell_1$ be such that $3 C_1 \rho \le \eta$ for all $\ell \ge \ell_1$.
 Assume that $\mu(\ell_2) \ge -1 + \epsilon$ for one $\ell_2 \ge \ell_1$.
 For $\mu \in [-1 + \epsilon, 1 - \epsilon]$ we have $1 - \mu^2 \ge \epsilon(2 - \epsilon)$, thus $d\mu/d\ell \ge 9\varkappa\, \epsilon(2 - \epsilon)/2 > 0$.
 Thus $\mu$ does not go below $-1 + \epsilon$ after $\ell_2$.
-It reaches $1 - \epsilon$ after a finite time, at $\ell_3$, and it does not go below $1 - \epsilon$ after $\ell_3$.
+If $\mu(\ell_2) \ge 1 - \epsilon$, let $\ell_3 = \ell_2$.
+If $\mu(\ell_2) < 1 - \epsilon$, the lower bound for $d\mu/d\ell$ is true while $\mu \le 1 - \epsilon$; thus $\mu$ reaches $1 - \epsilon$ after a finite time, at $\ell_3$.
+In the two cases $\mu$ does not go below $1 - \epsilon$ after $\ell_3$, because $d\mu/d\ell > 0$ at each $\ell \ge \ell_1$ with $\mu(\ell) = 1 - \epsilon$.
 For $\ell \ge \ell_3$, $d\log\rho/d\ell \ge 3\varkappa\,(1 - \epsilon) - \eta > 0$.
 Then $\rho$ increases for $\ell \ge \ell_3$.
 This contradicts $\rho \to 0$.
