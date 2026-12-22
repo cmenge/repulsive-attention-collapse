@@ -1,0 +1,13 @@
+tau     2.5  remaining 1000  left    0  of these synchronized    0  at the triangle 0  median rho/eps 0.298  cos(3 phi) < 0 for 258
+tau     5.0  remaining  907  left   93  of these synchronized   93  at the triangle 0  median rho/eps 0.324  cos(3 phi) < 0 for 158
+tau    10.0  remaining  542  left  458  of these synchronized  458  at the triangle 0  median rho/eps 0.262  cos(3 phi) < 0 for 72
+tau    20.0  remaining  240  left  760  of these synchronized  760  at the triangle 0  median rho/eps 0.218  cos(3 phi) < 0 for 29
+tau    40.0  remaining   73  left  927  of these synchronized  927  at the triangle 0  median rho/eps 0.0994  cos(3 phi) < 0 for 13
+tau    80.0  remaining   24  left  976  of these synchronized  976  at the triangle 0  median rho/eps 0.06  cos(3 phi) < 0 for 3
+tau   160.0  remaining    7  left  993  of these synchronized  993  at the triangle 0  median rho/eps 0.0228  cos(3 phi) < 0 for 1
+tau   320.0  remaining    2  left  998  of these synchronized  998  at the triangle 0  median rho/eps 0.0415  cos(3 phi) < 0 for 1
+tau   640.0  remaining    1  left  999  of these synchronized  999  at the triangle 0  median rho/eps 0.000858  cos(3 phi) < 0 for 1
+tau  1280.0  remaining    1  left  999  of these synchronized  999  at the triangle 0  median rho/eps 0.000916  cos(3 phi) < 0 for 0
+tau  2560.0  remaining    1  left  999  of these synchronized  999  at the triangle 0  median rho/eps 0.00156  cos(3 phi) < 0 for 0
+tau  5120.0  remaining    0  left 1000  of these synchronized 1000  at the triangle 0  median rho/eps nan  cos(3 phi) < 0 for 0
+python3 followup_n12.py REPO/src/fable_circle_endpoint.py  14.17s user 1.02s system 99% cpu 15.212 total

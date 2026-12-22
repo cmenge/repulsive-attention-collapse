@@ -1,0 +1,26 @@
+Starts near the triangle: triangle + uniform point of the ball of radius eps in R^n. RK4, step 0.25.
+A run 'left' when rho > 0.5 or the clusters do not have n/3 tokens each; it is then followed for 400 time units.
+A run is 'at the triangle' when rho < 1e-10 and zmax < 1e-10. 'Remaining' = not left and not at the triangle.
+tau = eps t. Columns: remaining | left | of these synchronized | at the triangle.
+beta = -2/3, n = 6, N = 1000
+  eps 0.1    tau    2.5  T        25 |   884 |   116 |   116 |     0 |  median rho/eps 0.61, cos(3 phi) < 0 for 169
+  eps 0.1    tau    5.0  T        50 |   519 |   481 |   481 |     0 |  median rho/eps 0.573, cos(3 phi) < 0 for 79
+  eps 0.1    tau   10.0  T       100 |   220 |   780 |   780 |     0 |  median rho/eps 0.34, cos(3 phi) < 0 for 31
+  eps 0.1    tau   20.0  T       200 |    83 |   917 |   917 |     0 |  median rho/eps 0.252, cos(3 phi) < 0 for 10
+  eps 0.1    tau   40.0  T       400 |    27 |   973 |   973 |     0 |  median rho/eps 0.154, cos(3 phi) < 0 for 2
+  eps 0.1    tau   80.0  T       800 |     4 |   996 |   996 |     0 |  median rho/eps 0.413, cos(3 phi) < 0 for 0
+  eps 0.1    tau  160.0  T      1600 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.1    time 5 s
+  eps 0.01   tau    2.5  T       250 |   981 |    19 |    19 |     0 |  median rho/eps 0.708, cos(3 phi) < 0 for 159
+  eps 0.01   tau    5.0  T       500 |   609 |   391 |   391 |     0 |  median rho/eps 0.696, cos(3 phi) < 0 for 73
+  eps 0.01   tau   10.0  T      1000 |   228 |   772 |   772 |     0 |  median rho/eps 0.414, cos(3 phi) < 0 for 28
+  eps 0.01   tau   20.0  T      2000 |    79 |   921 |   921 |     0 |  median rho/eps 0.19, cos(3 phi) < 0 for 13
+  eps 0.01   tau   40.0  T      4000 |    30 |   970 |   970 |     0 |  median rho/eps 0.203, cos(3 phi) < 0 for 1
+  eps 0.01   tau   80.0  T      8000 |     7 |   993 |   993 |     0 |  median rho/eps 0.159, cos(3 phi) < 0 for 1
+  eps 0.01   tau  160.0  T     16000 |     1 |   999 |   999 |     0 |  median rho/eps 0.146, cos(3 phi) < 0 for 0
+  eps 0.01   tau  320.0  T     32000 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.01   time 19 s
+  Summary: fraction of remaining runs (rows: eps; columns: tau = 2.5, 5, 10, 20, 40, 80, 160, 320, 640, 1280)
+    eps 0.1     0.8840  0.5190  0.2200  0.0830  0.0270  0.0040  0.0000  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.01    0.9810  0.6090  0.2280  0.0790  0.0300  0.0070  0.0010  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+python3 $P local --beta m23 --n 6 --eps 0.1,0.01 --h 0.25  23.90s user 0.17s system 99% cpu 24.111 total

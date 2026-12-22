@@ -1,0 +1,125 @@
+Starts near the triangle: triangle + uniform point of the ball of radius eps in R^n. RK4, step 0.50.
+A run 'left' when rho > 0.5 or the clusters do not have n/3 tokens each; it is then followed for 400 time units.
+A run is 'at the triangle' when rho < 1e-10 and zmax < 1e-10. 'Remaining' = not left and not at the triangle.
+tau = eps t. Columns: remaining | left | of these synchronized | at the triangle.
+beta = -2/3, n = 3, N = 1000
+  eps 0.3    tau    2.5  T         8 |   324 |   676 |   676 |     0 |  median rho/eps 0.664, cos(3 phi) < 0 for 80
+  eps 0.3    tau    5.0  T        17 |   146 |   854 |   854 |     0 |  median rho/eps 0.458, cos(3 phi) < 0 for 27
+  eps 0.3    tau   10.0  T        33 |    60 |   940 |   940 |     0 |  median rho/eps 0.337, cos(3 phi) < 0 for 12
+  eps 0.3    tau   20.0  T        67 |    16 |   984 |   984 |     0 |  median rho/eps 0.207, cos(3 phi) < 0 for 4
+  eps 0.3    tau   40.0  T       133 |     7 |   993 |   993 |     0 |  median rho/eps 0.0736, cos(3 phi) < 0 for 1
+  eps 0.3    tau   80.0  T       267 |     2 |   998 |   998 |     0 |  median rho/eps 0.019, cos(3 phi) < 0 for 0
+  eps 0.3    tau  160.0  T       533 |     2 |   998 |   998 |     0 |  median rho/eps 0.051, cos(3 phi) < 0 for 0
+  eps 0.3    tau  320.0  T      1067 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.3    time 2 s
+  eps 0.1    tau    2.5  T        25 |   508 |   492 |   492 |     0 |  median rho/eps 0.921, cos(3 phi) < 0 for 82
+  eps 0.1    tau    5.0  T        50 |   231 |   769 |   769 |     0 |  median rho/eps 0.679, cos(3 phi) < 0 for 29
+  eps 0.1    tau   10.0  T       100 |    78 |   922 |   922 |     0 |  median rho/eps 0.546, cos(3 phi) < 0 for 7
+  eps 0.1    tau   20.0  T       200 |    13 |   987 |   987 |     0 |  median rho/eps 0.195, cos(3 phi) < 0 for 1
+  eps 0.1    tau   40.0  T       400 |     5 |   995 |   995 |     0 |  median rho/eps 0.269, cos(3 phi) < 0 for 1
+  eps 0.1    tau   80.0  T       800 |     2 |   998 |   998 |     0 |  median rho/eps 0.0167, cos(3 phi) < 0 for 1
+  eps 0.1    tau  160.0  T      1600 |     2 |   998 |   998 |     0 |  median rho/eps 0.0355, cos(3 phi) < 0 for 0
+  eps 0.1    tau  320.0  T      3200 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.1    time 2 s
+  eps 0.03   tau    2.5  T        83 |   618 |   382 |   382 |     0 |  median rho/eps 1.2, cos(3 phi) < 0 for 87
+  eps 0.03   tau    5.0  T       167 |   251 |   749 |   749 |     0 |  median rho/eps 0.679, cos(3 phi) < 0 for 40
+  eps 0.03   tau   10.0  T       333 |    99 |   901 |   901 |     0 |  median rho/eps 0.42, cos(3 phi) < 0 for 15
+  eps 0.03   tau   20.0  T       667 |    31 |   969 |   969 |     0 |  median rho/eps 0.274, cos(3 phi) < 0 for 3
+  eps 0.03   tau   40.0  T      1333 |    10 |   990 |   990 |     0 |  median rho/eps 0.186, cos(3 phi) < 0 for 1
+  eps 0.03   tau   80.0  T      2667 |     1 |   999 |   999 |     0 |  median rho/eps 0.31, cos(3 phi) < 0 for 0
+  eps 0.03   tau  160.0  T      5333 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.03   time 3 s
+  eps 0.01   tau    2.5  T       250 |   653 |   347 |   347 |     0 |  median rho/eps 1.22, cos(3 phi) < 0 for 86
+  eps 0.01   tau    5.0  T       500 |   281 |   719 |   719 |     0 |  median rho/eps 0.844, cos(3 phi) < 0 for 33
+  eps 0.01   tau   10.0  T      1000 |    92 |   908 |   908 |     0 |  median rho/eps 0.706, cos(3 phi) < 0 for 8
+  eps 0.01   tau   20.0  T      2000 |    22 |   978 |   978 |     0 |  median rho/eps 0.227, cos(3 phi) < 0 for 3
+  eps 0.01   tau   40.0  T      4000 |     5 |   995 |   995 |     0 |  median rho/eps 0.144, cos(3 phi) < 0 for 1
+  eps 0.01   tau   80.0  T      8000 |     1 |   999 |   999 |     0 |  median rho/eps 0.105, cos(3 phi) < 0 for 0
+  eps 0.01   tau  160.0  T     16000 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.01   time 5 s
+  eps 0.003  tau    2.5  T       833 |   667 |   333 |   333 |     0 |  median rho/eps 1.4, cos(3 phi) < 0 for 87
+  eps 0.003  tau    5.0  T      1667 |   263 |   737 |   737 |     0 |  median rho/eps 0.926, cos(3 phi) < 0 for 42
+  eps 0.003  tau   10.0  T      3333 |    87 |   913 |   913 |     0 |  median rho/eps 0.382, cos(3 phi) < 0 for 11
+  eps 0.003  tau   20.0  T      6667 |    31 |   969 |   969 |     0 |  median rho/eps 0.405, cos(3 phi) < 0 for 3
+  eps 0.003  tau   40.0  T     13333 |     7 |   993 |   993 |     0 |  median rho/eps 0.418, cos(3 phi) < 0 for 0
+  eps 0.003  tau   80.0  T     26667 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.003  time 11 s
+  eps 0.001  tau    2.5  T      2500 |   682 |   318 |   318 |     0 |  median rho/eps 1.31, cos(3 phi) < 0 for 81
+  eps 0.001  tau    5.0  T      5000 |   272 |   728 |   728 |     0 |  median rho/eps 0.907, cos(3 phi) < 0 for 32
+  eps 0.001  tau   10.0  T     10000 |    94 |   906 |   906 |     0 |  median rho/eps 0.472, cos(3 phi) < 0 for 14
+  eps 0.001  tau   20.0  T     20000 |    32 |   968 |   968 |     0 |  median rho/eps 0.253, cos(3 phi) < 0 for 4
+  eps 0.001  tau   40.0  T     40000 |     8 |   992 |   992 |     0 |  median rho/eps 0.167, cos(3 phi) < 0 for 1
+  eps 0.001  tau   80.0  T     80000 |     2 |   998 |   998 |     0 |  median rho/eps 0.151, cos(3 phi) < 0 for 0
+  eps 0.001  tau  160.0  T    160000 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.001  time 31 s
+  Summary: fraction of remaining runs (rows: eps; columns: tau = 2.5, 5, 10, 20, 40, 80, 160, 320, 640, 1280)
+    eps 0.3     0.3240  0.1460  0.0600  0.0160  0.0070  0.0020  0.0020  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.1     0.5080  0.2310  0.0780  0.0130  0.0050  0.0020  0.0020  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.03    0.6180  0.2510  0.0990  0.0310  0.0100  0.0010  0.0000  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.01    0.6530  0.2810  0.0920  0.0220  0.0050  0.0010  0.0000  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.003   0.6670  0.2630  0.0870  0.0310  0.0070  0.0000  0.0000  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.001   0.6820  0.2720  0.0940  0.0320  0.0080  0.0020  0.0000  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+beta = -2/3, n = 6, N = 1000
+  eps 0.3    tau    2.5  T         8 |   703 |   297 |   297 |     0 |  median rho/eps 0.55, cos(3 phi) < 0 for 152
+  eps 0.3    tau    5.0  T        17 |   381 |   619 |   619 |     0 |  median rho/eps 0.434, cos(3 phi) < 0 for 68
+  eps 0.3    tau   10.0  T        33 |   157 |   843 |   843 |     0 |  median rho/eps 0.248, cos(3 phi) < 0 for 32
+  eps 0.3    tau   20.0  T        67 |    65 |   935 |   935 |     0 |  median rho/eps 0.204, cos(3 phi) < 0 for 8
+  eps 0.3    tau   40.0  T       133 |    21 |   979 |   979 |     0 |  median rho/eps 0.157, cos(3 phi) < 0 for 3
+  eps 0.3    tau   80.0  T       267 |     3 |   997 |   997 |     0 |  median rho/eps 0.0212, cos(3 phi) < 0 for 2
+  eps 0.3    tau  160.0  T       533 |     3 |   997 |   997 |     0 |  median rho/eps 0.0126, cos(3 phi) < 0 for 2
+  eps 0.3    tau  320.0  T      1067 |     2 |   998 |   998 |     0 |  median rho/eps 0.0134, cos(3 phi) < 0 for 0
+  eps 0.3    tau  640.0  T      2133 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.3    time 4 s
+  eps 0.1    tau    2.5  T        25 |   884 |   116 |   116 |     0 |  median rho/eps 0.61, cos(3 phi) < 0 for 169
+  eps 0.1    tau    5.0  T        50 |   519 |   481 |   481 |     0 |  median rho/eps 0.573, cos(3 phi) < 0 for 79
+  eps 0.1    tau   10.0  T       100 |   220 |   780 |   780 |     0 |  median rho/eps 0.34, cos(3 phi) < 0 for 31
+  eps 0.1    tau   20.0  T       200 |    83 |   917 |   917 |     0 |  median rho/eps 0.252, cos(3 phi) < 0 for 10
+  eps 0.1    tau   40.0  T       400 |    27 |   973 |   973 |     0 |  median rho/eps 0.154, cos(3 phi) < 0 for 2
+  eps 0.1    tau   80.0  T       800 |     4 |   996 |   996 |     0 |  median rho/eps 0.413, cos(3 phi) < 0 for 0
+  eps 0.1    tau  160.0  T      1600 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.1    time 4 s
+  eps 0.03   tau    2.5  T        83 |   961 |    39 |    39 |     0 |  median rho/eps 0.666, cos(3 phi) < 0 for 170
+  eps 0.03   tau    5.0  T       167 |   588 |   412 |   412 |     0 |  median rho/eps 0.546, cos(3 phi) < 0 for 92
+  eps 0.03   tau   10.0  T       333 |   261 |   739 |   739 |     0 |  median rho/eps 0.392, cos(3 phi) < 0 for 32
+  eps 0.03   tau   20.0  T       667 |    94 |   906 |   906 |     0 |  median rho/eps 0.278, cos(3 phi) < 0 for 12
+  eps 0.03   tau   40.0  T      1333 |    29 |   971 |   971 |     0 |  median rho/eps 0.193, cos(3 phi) < 0 for 3
+  eps 0.03   tau   80.0  T      2667 |     8 |   992 |   992 |     0 |  median rho/eps 0.0989, cos(3 phi) < 0 for 0
+  eps 0.03   tau  160.0  T      5333 |     2 |   998 |   998 |     0 |  median rho/eps 0.128, cos(3 phi) < 0 for 0
+  eps 0.03   tau  320.0  T     10667 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.03   time 7 s
+  eps 0.01   tau    2.5  T       250 |   981 |    19 |    19 |     0 |  median rho/eps 0.708, cos(3 phi) < 0 for 159
+  eps 0.01   tau    5.0  T       500 |   609 |   391 |   391 |     0 |  median rho/eps 0.696, cos(3 phi) < 0 for 73
+  eps 0.01   tau   10.0  T      1000 |   228 |   772 |   772 |     0 |  median rho/eps 0.414, cos(3 phi) < 0 for 28
+  eps 0.01   tau   20.0  T      2000 |    79 |   921 |   921 |     0 |  median rho/eps 0.19, cos(3 phi) < 0 for 13
+  eps 0.01   tau   40.0  T      4000 |    30 |   970 |   970 |     0 |  median rho/eps 0.203, cos(3 phi) < 0 for 1
+  eps 0.01   tau   80.0  T      8000 |     7 |   993 |   993 |     0 |  median rho/eps 0.159, cos(3 phi) < 0 for 1
+  eps 0.01   tau  160.0  T     16000 |     1 |   999 |   999 |     0 |  median rho/eps 0.146, cos(3 phi) < 0 for 0
+  eps 0.01   tau  320.0  T     32000 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.01   time 12 s
+  eps 0.003  tau    2.5  T       833 |   980 |    20 |    20 |     0 |  median rho/eps 0.672, cos(3 phi) < 0 for 165
+  eps 0.003  tau    5.0  T      1667 |   616 |   384 |   384 |     0 |  median rho/eps 0.639, cos(3 phi) < 0 for 71
+  eps 0.003  tau   10.0  T      3333 |   259 |   741 |   741 |     0 |  median rho/eps 0.484, cos(3 phi) < 0 for 42
+  eps 0.003  tau   20.0  T      6667 |    82 |   918 |   918 |     0 |  median rho/eps 0.191, cos(3 phi) < 0 for 13
+  eps 0.003  tau   40.0  T     13333 |    27 |   973 |   973 |     0 |  median rho/eps 0.117, cos(3 phi) < 0 for 4
+  eps 0.003  tau   80.0  T     26667 |     9 |   991 |   991 |     0 |  median rho/eps 0.102, cos(3 phi) < 0 for 1
+  eps 0.003  tau  160.0  T     53333 |     1 |   999 |   999 |     0 |  median rho/eps 0.0125, cos(3 phi) < 0 for 1
+  eps 0.003  tau  320.0  T    106667 |     1 |   999 |   999 |     0 |  median rho/eps 0.0128, cos(3 phi) < 0 for 0
+  eps 0.003  tau  640.0  T    213333 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.003  time 38 s
+  eps 0.001  tau    2.5  T      2500 |   991 |     9 |     9 |     0 |  median rho/eps 0.693, cos(3 phi) < 0 for 169
+  eps 0.001  tau    5.0  T      5000 |   606 |   394 |   394 |     0 |  median rho/eps 0.644, cos(3 phi) < 0 for 82
+  eps 0.001  tau   10.0  T     10000 |   261 |   739 |   739 |     0 |  median rho/eps 0.406, cos(3 phi) < 0 for 33
+  eps 0.001  tau   20.0  T     20000 |    86 |   914 |   914 |     0 |  median rho/eps 0.302, cos(3 phi) < 0 for 11
+  eps 0.001  tau   40.0  T     40000 |    25 |   975 |   975 |     0 |  median rho/eps 0.15, cos(3 phi) < 0 for 2
+  eps 0.001  tau   80.0  T     80000 |     2 |   998 |   998 |     0 |  median rho/eps 0.0357, cos(3 phi) < 0 for 0
+  eps 0.001  tau  160.0  T    160000 |     1 |   999 |   999 |     0 |  median rho/eps 3.27, cos(3 phi) < 0 for 0
+  eps 0.001  tau  320.0  T    320000 |     0 |  1000 |  1000 |     0 |  median rho/eps nan, cos(3 phi) < 0 for 0
+  eps 0.001  time 68 s
+  Summary: fraction of remaining runs (rows: eps; columns: tau = 2.5, 5, 10, 20, 40, 80, 160, 320, 640, 1280)
+    eps 0.3     0.7030  0.3810  0.1570  0.0650  0.0210  0.0030  0.0030  0.0020  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.1     0.8840  0.5190  0.2200  0.0830  0.0270  0.0040  0.0000  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.03    0.9610  0.5880  0.2610  0.0940  0.0290  0.0080  0.0020  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.01    0.9810  0.6090  0.2280  0.0790  0.0300  0.0070  0.0010  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.003   0.9800  0.6160  0.2590  0.0820  0.0270  0.0090  0.0010  0.0010  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+    eps 0.001   0.9910  0.6060  0.2610  0.0860  0.0250  0.0020  0.0010  0.0000  0.0000  0.0000   end: left 1000 (synchronized 1000), at the triangle 0, remaining 0
+python3 $P local --beta m23 --n 3,6  186.21s user 1.91s system 99% cpu 3:08.47 total

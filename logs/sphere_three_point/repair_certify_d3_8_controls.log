@@ -1,0 +1,105 @@
+== certify: Arb ball arithmetic, precision 80 bits ==
+   Claim for each d: for d-2 <= beta <= beta_c(d) and each (a,b,c) in the elliptope, P <= 0;
+   P = 0 only at (1,1,1) and, for beta = beta_c, at T = (t0,t0,t0) and the permutations of E = (1,t0,t0), t0 = -1/d.
+   CERTIFIED needs: Step 0 (exact), Steps V, T, E (Arb), bulk status ok (Arb), and the audit of the leaf list (cover proved).
+  d=3: c*=6/7, K(t)=-24/7+(-54/7)t, beta in [1, 3/2]
+     exact double roots of R and R_E at t0=-1/d: True
+     Step 0 on the code of P_val, exact arithmetic: P(T) = 0 and grad P(T) = 0: True; P(E) = 0 and dP/db(E) = dP/dc(E) = 0: True; P(V) = 0 for each beta: True; dP/da(E) = +7.707015
+     derivatives of P_all against the exact derivatives of P_val: at 10 rational points: True; as expressions in (a, b, c, beta), sympy: True
+     V-box [1-1/4,1]^3: dP/da > 0 for all beta: True (190 boxes)
+     T-box radius 1/10: Hessian negative definite at beta_c: True (2094 boxes); dP/dbeta > 0: True (9 boxes)
+     E-region a >= 97537/98304 (eps <= 1/8, cos(eps0) < aE: True), |b-t0| <= 1/16: Hessian in (eps,b) negative definite at beta_c: True (6216 boxes); dP/dbeta > 0 on the superset with c-padding 33/256 (covers: True): True (106 boxes)
+     bulk: status ok; boxes 15679; P<0: 6227; outside elliptope: 240; unordered: 1228; in V/T/E regions: [1, 120, 24]; max depth 33; most bisections of one coordinate 9 (< 50); root beta ball contains both end points: True
+     audit of the leaf list: 7840 leaves (unordered 1228, V 1, T 120, E 24, outside 240, direct 0, mean value 6227); unit 2^-8; each leaf inside the root box: True; pairs of leaves with common interior points: 0; volume sum / root volume = 1; rules tested again (all rules), failures: 0; cover proved: True; for information: 6097 of 6227 mean value leaves close also with the wider gradient enclosure from automatic differentiation
+     leaf file D/leaves_d3.txt: sha256 9ba1ba9c505ec7ee99f12b53392f123b452c93139a0fce3b5bbb5a80f5c4a80d
+     RESULT d=3: CERTIFIED  (10.8 s)
+  d=4: c*=44/69, K(t)=-1067/345+(-836/115)t, beta in [2, 12/5]
+     exact double roots of R and R_E at t0=-1/d: True
+     Step 0 on the code of P_val, exact arithmetic: P(T) = 0 and grad P(T) = 0: True; P(E) = 0 and dP/db(E) = dP/dc(E) = 0: True; P(V) = 0 for each beta: True; dP/da(E) = +9.375028
+     derivatives of P_all against the exact derivatives of P_val: at 10 rational points: True; as expressions in (a, b, c, beta), sympy: True
+     V-box [1-1/4,1]^3: dP/da > 0 for all beta: True (247 boxes)
+     T-box radius 1/10: Hessian negative definite at beta_c: True (4373 boxes); dP/dbeta > 0: True (5 boxes)
+     E-region a >= 97537/98304 (eps <= 1/8, cos(eps0) < aE: True), |b-t0| <= 1/16: Hessian in (eps,b) negative definite at beta_c: True (8263 boxes); dP/dbeta > 0 on the superset with c-padding 33/256 (covers: True): True (24 boxes)
+     bulk: status ok; boxes 11727; P<0: 4601; outside elliptope: 157; unordered: 985; in V/T/E regions: [1, 97, 23]; max depth 32; most bisections of one coordinate 9 (< 50); root beta ball contains both end points: True
+     audit of the leaf list: 5864 leaves (unordered 985, V 1, T 97, E 23, outside 157, direct 65, mean value 4536); unit 2^-8; each leaf inside the root box: True; pairs of leaves with common interior points: 0; volume sum / root volume = 1; rules tested again (all rules), failures: 0; cover proved: True; for information: 4447 of 4536 mean value leaves close also with the wider gradient enclosure from automatic differentiation
+     leaf file D/leaves_d4.txt: sha256 b59c25e6d4ed3b1ea813fe8c8a908d1216c0979ad76ae8277307fc099af273e5
+     RESULT d=4: CERTIFIED  (13.6 s)
+  d=5: c*=35/68, K(t)=-301/102+(-1435/204)t, beta in [3, 10/3]
+     exact double roots of R and R_E at t0=-1/d: True
+     Step 0 on the code of P_val, exact arithmetic: P(T) = 0 and grad P(T) = 0: True; P(E) = 0 and dP/db(E) = dP/dc(E) = 0: True; P(V) = 0 for each beta: True; dP/da(E) = +10.420152
+     derivatives of P_all against the exact derivatives of P_val: at 10 rational points: True; as expressions in (a, b, c, beta), sympy: True
+     V-box [1-1/4,1]^3: dP/da > 0 for all beta: True (344 boxes)
+     T-box radius 1/10: Hessian negative definite at beta_c: True (10449 boxes); dP/dbeta > 0: True (4 boxes)
+     E-region a >= 238801/240000 (eps <= 1/10, cos(eps0) < aE: True), |b-t0| <= 1/20: Hessian in (eps,b) negative definite at beta_c: True (8347 boxes); dP/dbeta > 0 on the superset with c-padding 105/1024 (covers: True): True (16 boxes)
+     bulk: status ok; boxes 10189; P<0: 4001; outside elliptope: 108; unordered: 885; in V/T/E regions: [1, 77, 23]; max depth 31; most bisections of one coordinate 9 (< 50); root beta ball contains both end points: True
+     audit of the leaf list: 5095 leaves (unordered 885, V 1, T 77, E 23, outside 108, direct 84, mean value 3917); unit 2^-8; each leaf inside the root box: True; pairs of leaves with common interior points: 0; volume sum / root volume = 1; rules tested again (all rules), failures: 0; cover proved: True; for information: 3814 of 3917 mean value leaves close also with the wider gradient enclosure from automatic differentiation
+     leaf file D/leaves_d5.txt: sha256 05835ed26fcc7734b4deee701494cdfd51854ca74981440aea4e1bc48be4fd92
+     RESULT d=5: CERTIFIED  (54.3 s)
+  d=6: c*=102/235, K(t)=-4743/1645+(-11322/1645)t, beta in [4, 30/7]
+     exact double roots of R and R_E at t0=-1/d: True
+     Step 0 on the code of P_val, exact arithmetic: P(T) = 0 and grad P(T) = 0: True; P(E) = 0 and dP/db(E) = dP/dc(E) = 0: True; P(V) = 0 for each beta: True; dP/da(E) = +11.168783
+     derivatives of P_all against the exact derivatives of P_val: at 10 rational points: True; as expressions in (a, b, c, beta), sympy: True
+     V-box [1-1/4,1]^3: dP/da > 0 for all beta: True (421 boxes)
+     T-box radius 1/24: Hessian negative definite at beta_c: True (566 boxes); dP/dbeta > 0: True (1 boxes)
+     E-region a >= 238801/240000 (eps <= 1/10, cos(eps0) < aE: True), |b-t0| <= 1/32: Hessian in (eps,b) negative definite at beta_c: True (10666 boxes); dP/dbeta > 0 on the superset with c-padding 105/1024 (covers: True): True (12 boxes)
+     bulk: status ok; boxes 10885; P<0: 4285; outside elliptope: 81; unordered: 1022; in V/T/E regions: [1, 25, 29]; max depth 31; most bisections of one coordinate 9 (< 50); root beta ball contains both end points: True
+     audit of the leaf list: 5443 leaves (unordered 1022, V 1, T 25, E 29, outside 81, direct 154, mean value 4131); unit 2^-8; each leaf inside the root box: True; pairs of leaves with common interior points: 0; volume sum / root volume = 1; rules tested again (all rules), failures: 0; cover proved: True; for information: 4022 of 4131 mean value leaves close also with the wider gradient enclosure from automatic differentiation
+     leaf file D/leaves_d6.txt: sha256 fd7e1e1fa5f3dba4574e18fa4dedb7d3ab4e4cf0bdbaa741b52ba1a38201919e
+     RESULT d=6: CERTIFIED  (70.5 s)
+  d=7: c*=35/93, K(t)=-265/93+(-210/31)t, beta in [5, 21/4]
+     exact double roots of R and R_E at t0=-1/d: True
+     Step 0 on the code of P_val, exact arithmetic: P(T) = 0 and grad P(T) = 0: True; P(E) = 0 and dP/db(E) = dP/dc(E) = 0: True; P(V) = 0 for each beta: True; dP/da(E) = +11.749860
+     derivatives of P_all against the exact derivatives of P_val: at 10 rational points: True; as expressions in (a, b, c, beta), sympy: True
+     V-box [1-1/8,1]^3: dP/da > 0 for all beta: True (32 boxes)
+     T-box radius 1/32: Hessian negative definite at beta_c: True (410 boxes); dP/dbeta > 0: True (1 boxes)
+     E-region a >= 1569793/1572864 (eps <= 1/16, cos(eps0) < aE: True), |b-t0| <= 1/32: Hessian in (eps,b) negative definite at beta_c: True (7523 boxes); dP/dbeta > 0 on the superset with c-padding 33/512 (covers: True): True (1 boxes)
+     bulk: status ok; boxes 11461; P<0: 4443; outside elliptope: 73; unordered: 1136; in V/T/E regions: [1, 54, 24]; max depth 36; most bisections of one coordinate 11 (< 50); root beta ball contains both end points: True
+     audit of the leaf list: 5731 leaves (unordered 1136, V 1, T 54, E 24, outside 73, direct 248, mean value 4195); unit 2^-10; each leaf inside the root box: True; pairs of leaves with common interior points: 0; volume sum / root volume = 1; rules tested again (all rules), failures: 0; cover proved: True; for information: 4117 of 4195 mean value leaves close also with the wider gradient enclosure from automatic differentiation
+     leaf file D/leaves_d7.txt: sha256 3370f2011d88c2c2b0449e935551eb0ee6c9bcaef66006a8cf53666d87cc1249
+     RESULT d=7: CERTIFIED  (33.0 s)
+  d=8: c*=184/553, K(t)=-14099/4977+(-33304/4977)t, beta in [6, 56/9]
+     exact double roots of R and R_E at t0=-1/d: True
+     Step 0 on the code of P_val, exact arithmetic: P(T) = 0 and grad P(T) = 0: True; P(E) = 0 and dP/db(E) = dP/dc(E) = 0: True; P(V) = 0 for each beta: True; dP/da(E) = +12.218908
+     derivatives of P_all against the exact derivatives of P_val: at 10 rational points: True; as expressions in (a, b, c, beta), sympy: True
+     V-box [1-1/8,1]^3: dP/da > 0 for all beta: True (33 boxes)
+     T-box radius 1/32: Hessian negative definite at beta_c: True (497 boxes); dP/dbeta > 0: True (1 boxes)
+     E-region a >= 1569793/1572864 (eps <= 1/16, cos(eps0) < aE: True), |b-t0| <= 1/32: Hessian in (eps,b) negative definite at beta_c: True (13025 boxes); dP/dbeta > 0 on the superset with c-padding 33/512 (covers: True): True (1 boxes)
+     bulk: status ok; boxes 10817; P<0: 4230; outside elliptope: 72; unordered: 1068; in V/T/E regions: [1, 16, 22]; max depth 36; most bisections of one coordinate 11 (< 50); root beta ball contains both end points: True
+     audit of the leaf list: 5409 leaves (unordered 1068, V 1, T 16, E 22, outside 72, direct 316, mean value 3914); unit 2^-10; each leaf inside the root box: True; pairs of leaves with common interior points: 0; volume sum / root volume = 1; rules tested again (all rules), failures: 0; cover proved: True; for information: 3857 of 3914 mean value leaves close also with the wider gradient enclosure from automatic differentiation
+     leaf file D/leaves_d8.txt: sha256 144eaf09e5bfe556bd2c785f9d80201ed253ef1800a36ef27e13dbc0cc818b77
+     RESULT d=8: CERTIFIED  (12.9 s)
+   summary: d=3: certified, d=4: certified, d=5: certified, d=6: certified, d=7: certified, d=8: certified
+== controls ==
+  C0 (reference: true family, d=3, region sizes of the controls): certified = True
+  C1 (tests the bulk search; d=3, T-box and E-region not left out): bulk status 'undecided' after 4341 boxes; certified = False (expected: status not 'ok', certified False)
+  C2 tests Step 0 and the local steps with a wrong family (d=3). The verifier stops before the bulk search.
+     The witness is a separate computation: grid search in floating point, then Arb at an exact rational point.
+  C2 (cw = 1 in place of 6/7): certified = False; Step 0: P(T) and grad P(T) zero: False; P(E), dP/db(E), dP/dc(E) zero: False; formulas R, R_E: False; local steps: no size of the ladder passed; bulk search reached: False
+      witness (a,b,c) = (-0.453990, -0.522499, -0.520157), beta = 3/2: P = [0.549973584340921838889 +/- 7.88e-22]; certified point of the elliptope with P > 0: True
+  C2 (k1 = -7 in place of -54/7): certified = False; Step 0: P(T) and grad P(T) zero: False; P(E), dP/db(E), dP/dc(E) zero: False; formulas R, R_E: False; local steps: no size of the ladder passed; bulk search reached: False
+      witness (a,b,c) = (-0.453990, -0.522499, -0.520157), beta = 3/2: P = [2.254185282519971549678 +/- 6.46e-22]; certified point of the elliptope with P > 0: True
+  C2 (K = -1, cw = 0 (kernel of Theorem A) at beta = 5/4): certified = False; Step 0: P(T) and grad P(T) zero: False; P(E), dP/db(E), dP/dc(E) zero: False; formulas R, R_E: False; local steps: no size of the ladder passed; bulk search reached: False
+      witness (a,b,c) = (-0.156434, -0.156434, -0.128134), beta = 5/4: P = [1.8371861059363345110011 +/- 5.38e-23]; certified point of the elliptope with P > 0: True
+  C2b (tests the bulk search alone, cw = 1 in place of 6/7, beta in [1, 3/2]): status 'fail' after 2441 boxes; witness (a,b,c,beta) = (0.999755859375, -0.2177734375, -0.2177734375, 6143/4096); P at the witness = [0.0010914104636759180477 +/- 3.97e-23]; certified point of the elliptope with P > 0: True
+  C2b (tests the bulk search alone, true family, beta in [3/2 + 1/50, 3/2 + 1/25]): status 'fail' after 1165 boxes; witness (a,b,c,beta) = (0.9998779296875, -0.23291015625, -0.23388671875, 1971/1280); P at the witness = [0.000372044667056708387 +/- 1.63e-22]; certified point of the elliptope with P > 0: True
+  C3 (d=3, beta = 3/2 + 1/50): P(T) = [0.303497045146112313482 +/- 7.58e-22]; certified P(T) > 0: True
+     verifier on beta in [3/2 + 1/100, 3/2 + 1/50]: certified = False; refused: the beta range is not inside (-inf, beta_c] (Steps T and E need beta <= beta_c)
+     the same range, bulk search with no local regions at T and E: certified = False; bulk status 'undecided' after 3211 boxes
+  C4 (d=3, beta=11/10, cw=0, K(t)=-1+(0)t): P(0,0,0) = [0.6000000000000000000000 +/- 1.79e-23]; certified > 0: True
+  C4 (d=3, beta=11/10, cw=0, K(t)=-3+(5)t): P(0,0,0) = [0.6000000000000000000000 +/- 1.79e-23]; certified > 0: True
+  C4 (d=3, beta=11/10, cw=0, K(t)=7/2+(-9)t): P(0,0,0) = [0.6000000000000000000000 +/- 1.79e-23]; certified > 0: True
+  C5 (d=3): 1500 sample values of (P, dP/da, dP/db, dP/dc, dP/dbeta) in random boxes: 0 outside the ball enclosure; hand-coded derivatives (a, b, c, beta) at 60 points: max relative deviation from automatic differentiation 7.55e-22 (limit 1e-15), from central differences 1.53e-09 (limit 1e-06): PASS
+  C5 (d=5): 1500 sample values of (P, dP/da, dP/db, dP/dc, dP/dbeta) in random boxes: 0 outside the ball enclosure; hand-coded derivatives (a, b, c, beta) at 60 points: max relative deviation from automatic differentiation 3.28e-21 (limit 1e-15), from central differences 1.86e-08 (limit 1e-06): PASS
+  C5 (d=8): 1500 sample values of (P, dP/da, dP/db, dP/dc, dP/dbeta) in random boxes: 0 outside the ball enclosure; hand-coded derivatives (a, b, c, beta) at 60 points: max relative deviation from automatic differentiation 3.24e-21 (limit 1e-15), from central differences 4.80e-08 (limit 1e-06): PASS
+  C5 (d=12): 1500 sample values of (P, dP/da, dP/db, dP/dc, dP/dbeta) in random boxes: 0 outside the ball enclosure; hand-coded derivatives (a, b, c, beta) at 60 points: max relative deviation from automatic differentiation 3.98e-21 (limit 1e-15), from central differences 5.59e-08 (limit 1e-06): PASS
+  C5 (d=20): 1500 sample values of (P, dP/da, dP/db, dP/dc, dP/dbeta) in random boxes: 0 outside the ball enclosure; hand-coded derivatives (a, b, c, beta) at 60 points: max relative deviation from automatic differentiation 5.91e-21 (limit 1e-15), from central differences 4.38e-08 (limit 1e-06): PASS
+  C6 (tests Step T): Hessian test on a T-box of radius 1/2 (too large): passes = False (expected False)
+  C7 (floats, d=3): family: min grid margin over beta in [d-2, beta_c] = +0.00215 (must be >= 0 up to grid effects); K=-1: max P on the cube grid for beta in [0, d-2] = +0.00e+00 (must be <= 0)
+  C7 (floats, d=4): family: min grid margin over beta in [d-2, beta_c] = +0.00171 (must be >= 0 up to grid effects); K=-1: max P on the cube grid for beta in [0, d-2] = +0.00e+00 (must be <= 0)
+  C7 (floats, d=5): family: min grid margin over beta in [d-2, beta_c] = +0.00064 (must be >= 0 up to grid effects); K=-1: max P on the cube grid for beta in [0, d-2] = +0.00e+00 (must be <= 0)
+  C8 (tests the audit; list not changed): cover proved = True; volume sum / root volume = 1; pairs with common interior points: 0; failures of the exact rule tests: 0
+  C8 (tests the audit; one leaf removed): cover proved = False; volume sum / root volume = 32767/32768; pairs with common interior points: 0; failures of the exact rule tests: 0
+  C8 (tests the audit; one leaf two times): cover proved = False; volume sum / root volume = 32769/32768; pairs with common interior points: 1; failures of the exact rule tests: 0
+  C8 (tests the audit; one leaf made smaller): cover proved = False; volume sum / root volume = 31/32; pairs with common interior points: 0; failures of the exact rule tests: 0
+  C8 (tests the audit; rule of one 'P < 0' leaf changed to 'unordered'): cover proved = False; volume sum / root volume = 1; pairs with common interior points: 0; failures of the exact rule tests: 1
+[certify: 264.0 s]

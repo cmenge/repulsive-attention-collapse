@@ -1,0 +1,2193 @@
+% Collapse of repulsive self-attention dynamics on spheres up to the simplex threshold, with the end point on the circle.
+% Build: run pdflatex two times in this directory (or: latexmk -pdf main.tex).
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\emergencystretch=1.5em
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\Str}{S_{\mathrm{tr}}}
+\newcommand{\bc}{\beta_c}
+\newcommand{\bmin}{\beta_{\min}}
+\newcommand{\EL}{\mathrm{EL}}
+\newcommand{\QQ}{\mathbf{Q}_X}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\sV}{\mathsf{V}}
+\newcommand{\sE}{\mathsf{E}}
+\newcommand{\sT}{\mathsf{T}}
+\newcommand{\ts}{\theta_{*}}
+\newcommand{\Kc}{\widehat{K}}
+\newcommand{\Tri}{\operatorname{Tri}}
+\newcommand{\ray}{\operatorname{ray}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Dom}{\operatorname{Dom}}
+\newcommand{\prog}[1]{\texttt{#1}}
+\newcommand{\PLACEHOLDER}[1]{\textcolor{red}{\textbf{[PLACEHOLDER: #1]}}}
+\setlist[enumerate]{label=(\alph*),leftmargin=2.2em,itemsep=0.2ex,topsep=0.4ex}
+\setlist[itemize]{leftmargin=2.2em,itemsep=0.2ex,topsep=0.4ex}
+
+\title{Collapse of repulsive self-attention dynamics\\ on spheres up to the simplex threshold,\\ with the end point on the circle}
+\author{Christoph Menge\thanks{\textbf{AI authorship disclosure.} An AI system, Claude Fable~5.2 (Anthropic), produced the mathematics, the programs and the text of this paper. Other instances of the same model refereed the proofs, the programs and the text. No person has checked the proofs. The verification status is in Section~\ref{sec:verification}, and the disclosure is at the end of that section.}}
+\date{22 December 2026\\[0.6ex]\normalsize Draft. DOI: \PLACEHOLDER{Zenodo DOI}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the self-attention dynamics of $n$ tokens on the sphere $\Sph^{d-1}$ with the identity as value matrix and with a repulsive score: token $i$ moves towards a mean of all tokens with the weights $e^{-\beta\ip{x_i}{x_j}}$, $\beta \ge 0$.
+The states in which all tokens are at one point are the global minima of the energy for each $\beta$.
+An earlier paper shows that the regular simplex with $d+1$ equal clusters is stable for $\beta > \bc(d) = d(d-1)/(d+1)$.
+We prove by hand that, for each $d \ge 3$ and $0 \le \beta \le d-2$, each equilibrium that is not collapsed is linearly unstable, and that almost every initial condition collapses to one point.
+The proof adds an identity from the equilibrium condition to the translation trace of the Hessian of the energy.
+The range of the theorem of Markdahl, Thunberg and Gon\c{c}alves for this model is $\beta < \bmin(d) = \tfrac12\bigl(d-2+\sqrt{(d-2)^2-1}\bigr)$; for $d = 3$ it is $\beta \le 1/2$.
+For $d = 3, \dots, 20$ we give a computer-assisted proof of the same two statements for each $\beta < \bc(d)$.
+It uses a three-point certificate with a weighted translation trace and an explicit kernel, and a branch-and-bound computation in ball arithmetic.
+For these $d$, the number $\bc(d)$ is the exact threshold if $d+1$ divides $n$.
+The interval $(d-2, \bc(d))$ has the length $2/(d+1)$; for $d \ge 21$ it stays open.
+On the circle ($d = 2$), A.~Dunkley gave three-point certificates for $-4 \le \beta < 2/3$.
+His result is conditional on enclosures in floating-point arithmetic. It includes the statement that the threshold is $2/3$ if 3 divides $n$.
+We verify his 11 certificates with ball arithmetic, an exact domain and an exact audit of the cover; the scheme of the verification is his.
+We also treat the end point, which his paper leaves undecided: for $\beta = 2/3$ and each $n$, almost every initial condition of the unnormalized model collapses.
+Thus, if 3 divides $n$, almost every initial condition of the unnormalized model collapses exactly if $\beta \le 2/3$.
+The proof for the equal triangles at the end point is by hand; for the other equilibria, the result uses the certified computation and two cited theorems.
+An AI system produced the proofs and the programs. No person has checked them.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The model and the question}\label{sec:question}
+
+Let $d \ge 2$, and let $x_1, \dots, x_n$ be points of the unit sphere $\Sph^{d-1} \subset \R^d$.
+We call them \emph{tokens}.
+Let $P_i = I - x_i x_i^\top$ be the orthogonal projection onto the tangent space of the sphere at $x_i$.
+For a number $\beta \ge 0$, the two models of this paper are
+\begin{align*}
+\dot x_i &= P_i \sum_{j=1}^n \frac{e^{-\beta\ip{x_i}{x_j}}}{Z_i}\, x_j, \qquad Z_i = \sum_{k=1}^n e^{-\beta\ip{x_i}{x_k}}, \tag{SA}\\
+\dot x_i &= \frac1n\, P_i \sum_{j=1}^n e^{-\beta\ip{x_i}{x_j}}\, x_j . \tag{USA}
+\end{align*}
+These are the continuous-time self-attention dynamics on the sphere of Geshkovski, Letrouit, Polyanskiy and Rigollet~\cite{GLPR25}.
+(SA) is the normalized form, and (USA) is the unnormalized form.
+The value matrix is $V = I$, and the score matrix is $M = -I$.
+We use the sign convention of~\cite{Men26}: the weight of the token $x_j$ for the token $x_i$ is $e^{-\beta\ip{x_i}{x_j}}$ with $\beta \ge 0$.
+Each token moves towards a weighted mean of all tokens, and a token that is far has a large weight.
+We call this a \emph{repulsive score}.
+The usual sign in the literature is the opposite one: the weights are $e^{+\beta\ip{x_i}{x_j}}$ with $\beta \ge 0$.
+
+A state is \emph{collapsed} if all tokens are at one point.
+An initial condition \emph{collapses} if its trajectory converges to a collapsed state.
+On the circle, the literature says ``synchronized'' for ``collapsed''.
+The collapsed states are the global minima of the energy of the model for each $\beta \ge 0$~\cite{Men26}; Burger, Kabri, Korolev, Roith and Weigand prove the corresponding statement for the mean-field model~\cite[Theorem~3.1]{BKKRW25}.
+The question of this paper is: for which $\beta$ does almost every initial condition collapse?
+
+There is an obstruction.
+Let
+\[
+\bc(d) = \frac{d(d-1)}{d+1} = d - 2 + \frac{2}{d+1} .
+\]
+If $d+1$ divides $n$, the state with $n/(d+1)$ tokens at each vertex of a regular simplex is an equilibrium.
+For $\beta > \bc(d)$ it is asymptotically stable (up to rotations)~\cite[Theorem~2.2]{Men26}.
+Then the initial conditions that do not collapse contain an open set.
+Open Problem~1 of~\cite{Men26} is on a part of this question.
+It is for the interval $\bmin(d) < \beta < \bc(d)$, where $\bmin(d)$ is the end of the range of the known results (Section~\ref{sec:known}).
+It asks if an equilibrium of one class can be linearly stable, or can have a translation trace that is not negative.
+The class is: the weighted centre of mass is not $0$, the number of clusters is at least $d+2$, and the largest eigenvalue of the spherical stress matrix $\Omega_{\mathrm{sph}}$ of~\cite{Men26} is positive.
+For the equilibria outside this class, \cite[Theorem~3.4]{Men26} gives the linear instability for $0 < \beta < \bc(d)$.
+This paper answers a wider form of the problem, for each equilibrium that is not collapsed: for $\beta \le d-2$ in each dimension $d \ge 3$, and, for the stability part, for $\beta < \bc(d)$ in the dimensions $d = 3, \dots, 20$.
+It also treats the circle, where the threshold is $\bc(2) = 2/3$.
+
+\subsection{Known results}\label{sec:known}
+
+\paragraph{Spheres, the usual sign.}
+For the weights $e^{+\beta\ip{x_i}{x_j}}$ with $\beta \ge 0$ and $d \ge 3$, almost every initial condition collapses~\cite{MTG18,GLPR25,CRMB26,Rig25}.
+
+\paragraph{Spheres, repulsive score.}
+Markdahl, Thunberg and Gon\c{c}alves~\cite[Theorem~13]{MTG18} prove almost global consensus on the sphere for a class of gains that depend on the distance.
+Their condition~(iii) on the gain is a condition at each point.
+For the gain $e^{-\beta t}$, $t = \ip{x_i}{x_j}$, it is
+\begin{equation}\label{eq:point}
+\beta\,(1 - t^2) < d - 2 - t \qquad \text{for each } t \in [-1, 1) .
+\end{equation}
+The supremum of the $\beta$ with this property is
+\[
+\bmin(d) = \frac{d - 2 + \sqrt{(d-2)^2 - 1}}{2} .
+\]
+For $d = 3$ the value $\bmin(3) = 1/2$ has the property.
+For $d \ge 4$ the value $\bmin(d)$ does not.
+Thus, for the model (USA), their theorem gives almost global consensus for $\beta < \bmin(d)$, and for $\beta \le 1/2$ if $d = 3$ (Table~\ref{tab:ranges}).
+Their proof uses the trace of the Hessian over the constant vector fields, projected to the tangent spaces~\cite[Proposition~16]{MTG18}.
+It does not use the equilibrium condition in this step.
+Their Remark~17 says that condition~(iii) ``is likely to be conservative''.
+It gives no larger class.
+
+Criscitiello, Rebjock, McRae and Boumal~\cite[Theorem~1]{CRMB26} state the result for spheres with $d \ge 3$ in this form: if the interaction $\varphi$ has $\varphi' > 0$ and $\varphi'' \ge 0$ on $[-1,1]$, then each critical point with a negative semidefinite Hessian is a global maximum.
+(That paper states the result for the maxima of its function. In this paper the collapsed states are the minima of the energy of Section~\ref{sec:prelim}; the signs are opposite.)
+We use the statement numbers of the arXiv versions of~\cite{MTG18,CRMB26,PRY25}.
+The interaction of our model is $\varphi(t) = -e^{-\beta t}/\beta$.
+It is concave for each $\beta > 0$.
+Thus that theorem does not apply.
+The same authors remark that an interaction that is not convex can have local maxima that are not global, with a tetrahedron as the example.
+
+The earlier paper~\cite{Men26} has the threshold $\bc(d)$ and the stability of the regular simplex above it~\cite[Theorem~2.2]{Men26}.
+It extends the collapse for $0 \le \beta \le \bmin(d)$ to the model (SA) and to weighted clusters~\cite[Theorem~3.1]{Men26}.
+It proves the linear instability for $0 < \beta < \bc(d)$ for three classes of equilibria~\cite[Theorem~3.4]{Men26}.
+Its Open Problem~1 is on the equilibria outside these classes (Section~\ref{sec:question}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$d$ & condition~\eqref{eq:point} of \cite{MTG18} & Theorem~\ref{thm:A} & $\bc(d)$ \\
+\midrule
+3 & $0 \le \beta \le 1/2$ & $0 \le \beta \le 1$ & $3/2$ \\
+4 & $0 \le \beta < 1.866$ & $0 \le \beta \le 2$ & $12/5$ \\
+5 & $0 \le \beta < 2.914$ & $0 \le \beta \le 3$ & $10/3$ \\
+6 & $0 \le \beta < 3.936$ & $0 \le \beta \le 4$ & $30/7$ \\
+\bottomrule
+\end{tabular}
+\caption{The ranges of $\beta$ of the theorem of~\cite{MTG18} for the gain $e^{-\beta t}$ (model (USA), equal weights) and of Theorem~\ref{thm:A}. The decimal numbers are $\bmin(d)$, rounded.}
+\label{tab:ranges}
+\end{table}
+
+\paragraph{The circle.}
+Polyanskiy, Rigollet and Yao~\cite{PRY25} study the model on the circle with the weights $e^{\beta'\cos(\theta_i - \theta_j)}$, in the unnormalized form and in the normalized form.
+Their parameter is $\beta' = -\beta$.
+In our convention, they prove that almost every initial condition collapses for $\beta \le 0.16$: \cite[Corollary~2.4]{PRY25} for the unnormalized model and \cite[Corollary~2.5]{PRY25} for the normalized model.
+They also prove that, for $\beta > 2/3$, this is false for the two models if 3 divides $n$ or if $n$ is larger than a constant that depends on $\beta$~\cite[Corollary~2.6]{PRY25}.
+The number $2/3$ is $\bc(2)$.
+
+A.~Dunkley~\cite{Dun26} treats the interval between these two results.
+His repository contains a paper, a formalization in Lean~4 and two interval verifiers.
+The paper introduces \emph{three-point certificates}.
+At an equilibrium, a multiple of the equilibrium equations with a free kernel is added to a stability test.
+The result is a sum over the triples of tokens of one function of three points.
+If this function is negative at each triple of points that are not all equal, then each equilibrium that is not collapsed is linearly unstable, for each number of tokens.
+The repository gives 11 kernels for the range that is $-4 \le \beta < 2/3$ in our convention.
+The paper also gives the scheme of the verification of the 11 inequalities.
+The check of the inequalities there uses double precision arithmetic.
+The paper states its result on almost global collapse for $\beta < 2/3$ as conditional on the validity of these enclosures.
+With~\cite[Corollary~2.6]{PRY25}, the same conditional corollary says that the threshold is exactly $2/3$ for the $n$ that 3 divides.
+The paper says that the end point $\beta = 2/3$ is undecided.
+On spheres of higher dimension it says: ``the same multiplier construction applies, with kernels that are functions of an inner product, [\dots] We have not tried it.''
+The repository is not peer reviewed.
+
+\paragraph{Work of the same time.}
+H.~Chen~\cite{Che26} studies the collapse on $\Sph^{d-1}$, $d \ge 3$, on graphs, for the gain $1 - \beta u$ (a quadratic interaction).
+The preprint is of 20 December 2026 and is not peer reviewed.
+We did not check its proofs.
+It uses the same trace over the projected constant vector fields.
+By our reading, its Theorem~1 says that the point condition for this gain is sharp for the class of all connected graphs.
+Its Theorem~4 is a result for dense graphs outside the point condition, for $d = 3$ and $d = 4$.
+It does not contain the results of this paper.
+If its Theorem~3 is correct, then for the gain of our model, $d = 3$ and $\beta > 1/2$, there are connected graphs with stable equilibria that are not collapsed.
+Thus, for $d = 3$, the range $(1/2, 1]$ of Theorem~\ref{thm:A} is not true for all connected graphs.
+It is a property of the complete graph, that is, of the model in which each token interacts with each token.
+
+\paragraph{The technique.}
+The proof of Theorem~\ref{thm:A} adds a multiple of the first-order condition to a trace of the Hessian.
+This technique is known.
+Rakoto Endor and Waldspurger~\cite[Theorem~2.2]{REW24} and McRae~\cite{McR25} use it for the linear interaction $\varphi(t) = t$ on graphs, under the name ``dual certificate'', with the projected mean direction as the test direction.
+The trace over a random common tangent direction is in McRae and Boumal~\cite{MB24}.
+Criscitiello et al.\ use the first-order condition in the second-order test for convex interactions on the circle~\cite[Theorem~4]{CRMB26}.
+The three-point certificates are the method of Dunkley~\cite{Dun26} for the circle.
+
+\paragraph{Other models with a similar name.}
+The ``repulsive case'' of~\cite[Section~9.1]{GLPR25} is the model with the value matrix $V = -I$ and the usual score.
+The model of Gao, Yang and Chen~\cite{GYC26} also has $V = -I$, and it has discrete time.
+These are different models.
+In our model the value matrix is $V = I$, and only the score is repulsive.
+For general value and score matrices, the overview of Li and Altafini~\cite{LA26} says that ``clustering equilibria, for which an analytical characterization is still missing, numerically appear to be sometimes locally stable''.
+
+\paragraph{What we did not find.}
+We searched the literature for Theorems~\ref{thm:A} and~\ref{thm:C} and for the number $\bc(d)$.
+We did not find Theorem~\ref{thm:A} or Theorem~\ref{thm:C}, and we did not find $\bc(d)$ for $d \ge 3$ outside~\cite{Men26}.
+Section~\ref{sec:search} gives the scope and the limits of this search.
+The search is not a proof that the results are new.
+
+\subsection{Results}\label{sec:results}
+
+An equilibrium is \emph{linearly unstable} if the Jacobian of the vector field at this point has a positive eigenvalue.
+The models (SA) and (USA) have the same equilibria, and an equilibrium is linearly unstable for (SA) exactly if it is linearly unstable for (USA) (Lemma~\ref{lem:gradient}).
+``Almost every initial condition'' is with respect to the Lebesgue measure on $(\Sph^{d-1})^n$.
+
+\begin{theorem}[proved by hand]\label{thm:A}
+Let $d \ge 3$, $n \ge 2$ and $0 \le \beta \le d - 2$.
+Then each equilibrium of \textup{(SA)} and \textup{(USA)} on $\Sph^{d-1}$ that is not collapsed is linearly unstable.
+Almost every initial condition of \textup{(SA)} and of \textup{(USA)} collapses.
+\end{theorem}
+
+The instability is true for weighted clusters also, and the proof gives a formula for the translation trace (Theorem~\ref{thm:Aexact}).
+The second sentence uses the centre-stable manifold theorem, which we cite (Proposition~\ref{prop:collapse}).
+
+\begin{theorem}[computer-assisted]\label{thm:C}
+Let $d$ be one of $3, 4, \dots, 20$, and let $n \ge 2$.
+\begin{enumerate}
+\item For $0 \le \beta < \bc(d)$, each equilibrium of \textup{(SA)} and \textup{(USA)} on $\Sph^{d-1}$ that is not collapsed is linearly unstable.
+\item For $0 \le \beta < \bc(d)$, almost every initial condition of \textup{(SA)} and of \textup{(USA)} collapses.
+\item For $\beta = \bc(d)$, each equilibrium that is not collapsed is linearly unstable, with one exception: the regular simplex with $d+1$ clusters of the same size. (A cluster is the set of the tokens at one point.)
+\item For $\beta = \bc(d)$ and a number $n$ that is not a multiple of $d+1$, almost every initial condition collapses.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:Cfull} is the form of this theorem for weighted clusters.
+For $\beta \le d-2$, Theorem~\ref{thm:C} is Theorem~\ref{thm:A}.
+For $d - 2 < \beta \le \bc(d)$, it follows from an inequality for one explicit function of three variables (Theorem~\ref{thm:B}).
+The proof of this inequality is computer-assisted: exact arithmetic for a list of identities, and ball arithmetic (Arb~\cite{Joh17}) for a list of inequalities, one dimension at a time.
+For $d \ge 21$ the inequality is a conjecture (Conjecture~\ref{conj:alld}).
+
+Theorem~\ref{thm:C} is sharp in this sense: if $d+1$ divides $n$ and $\beta > \bc(d)$, the regular simplex with equal clusters is asymptotically stable~\cite[Theorem~2.2]{Men26}, and the initial conditions that do not collapse contain an open set.
+Thus, for $d = 3, \dots, 20$ and these $n$, the number $\bc(d)$ is the exact threshold.
+
+\paragraph{The circle.}
+On the circle the theorems are for the model (USA).
+Remark~\ref{rem:SAcircle} is on the model (SA).
+In an angle coordinate, with $x_i = (\cos\theta_i, \sin\theta_i)$, it is
+\begin{equation}\label{eq:circle}
+\dot\theta_i = -\frac1n \sum_{j=1}^n f(\theta_i - \theta_j), \qquad f(\theta) = \sin\theta\; e^{-\beta\cos\theta} .
+\end{equation}
+In this model each real number $\beta$ is permitted.
+
+\begin{theorem}[computer-assisted verification of the certificates of Dunkley; cited theorems]\label{thm:circle-below}
+Let $\beta < 2/3$ and $n \ge 2$.
+Then almost every initial condition of~\eqref{eq:circle} collapses.
+\end{theorem}
+
+The method, the 11 kernels, the scheme of the verification and the conditional form of this theorem are the work of Dunkley~\cite{Dun26}.
+Our part is the verification of his 11 inequalities with certified arithmetic (ball arithmetic), an exact domain and an exact audit of the cover of the domain (Theorem~\ref{thm:circ-cert}).
+This verification covers $-4 \le \beta < 2/3$.
+For $\beta < -4$ the theorem is the result of~\cite{PRY25}.
+
+\begin{theorem}[the end point; conditional on Theorem~\ref{thm:circ-cert} and on two cited theorems]\label{thm:endpoint}
+Let $\beta = 2/3$ and $n \ge 2$.
+Then almost every initial condition of~\eqref{eq:circle} collapses.
+\end{theorem}
+
+\begin{corollary}\label{cor:threshold}
+Let $3$ divide $n$.
+The set of the real numbers $\beta$ for which almost every initial condition of~\eqref{eq:circle} collapses is the closed half line $(-\infty, 2/3]$.
+\end{corollary}
+
+The corollary of~\cite{Dun26} states, as a result that is conditional on its enclosures, that the threshold for the $n$ that 3 divides is exactly $2/3$ (in our convention).
+It has the open range $\beta < 2/3$, and it uses~\cite[Corollary~2.6]{PRY25} for $\beta > 2/3$.
+Our addition to Corollary~\ref{cor:threshold} is the certified computation and the end point itself: the value $\beta = 2/3$ is in the set.
+
+If 3 does not divide $n$, Theorem~\ref{thm:endpoint} follows from the certified inequality at $\beta = 2/3$ and the cited theorems.
+If 3 divides $n$, there are equilibria with three equal clusters at the corners of an equal triangle.
+At $\beta = 2/3$ the Hessian of the energy at these equilibria is positive semidefinite and degenerate, and the cited theorems give no answer.
+We prove that the initial conditions that go to such an equilibrium are a set of measure zero (Theorem~\ref{thm:triangle}).
+This proof is by hand. It uses no computation and no cited theorem of dynamical systems.
+For a number $n$ that 3 does not divide, the exact threshold is not known.
+
+\subsection{The methods}
+
+\emph{The translation trace (Sections~\ref{sec:prelim} and~\ref{sec:A}).}
+For a vector $u \in \R^d$, the \emph{translation direction} moves each token in the direction $P_i u$.
+The Hessian form of the energy on these directions is a quadratic form in $u$, and its trace is a sum $\Str = \sum_{i,j} W_{ij} F_d(t_{ij})$ over the pairs of tokens.
+The known results use the sign of $F_d$ at each point: condition~\eqref{eq:point} is $F_d(t) < 0$ for each $t \in [-1, 1)$.
+This condition is strict, and its range of $\beta$ is open for $d \ge 4$.
+We split $F_d$ into a part that is not positive for $\beta \le d - 2$ and a part whose sum $L_1$ is negative at each equilibrium that is not collapsed.
+The sign of $L_1$ comes from the equilibrium identity $\sum_i \nu_i x_i = 0$, paired with the centre of mass.
+
+\emph{Three-point certificates with a weighted trace (Section~\ref{sec:three}).}
+At the three orthonormal vectors, the plain three-point form of the translation trace has the value $6(\beta - (d-2))$ for each kernel.
+Thus it stops at $\beta = d-2$.
+We replace the trace by a weighted trace $\tr(\QQ A)$ with the positive definite matrix $A = W_0 I + \kappa \sum_k w_k x_k x_k^\top$.
+For an explicit number $\kappa_d$ and an explicit linear kernel $K_d$, the certificate function has the value $0$ at the two triples of the regular simplex for $\beta = \bc(d)$.
+At the triple of three different vertices it has a critical point.
+At the triple of two vertices, one coordinate has its largest value $1$, and the derivatives in the two other coordinates are $0$.
+The proof that it is not positive on all triples is a computation with rigorous enclosures.
+
+\emph{The circle at the threshold (Section~\ref{sec:circle} and Appendix~\ref{app:endpoint}).}
+Near an equal triangle, the states with three clusters are an invariant manifold.
+The flow on it reduces to a planar system whose leading terms are quadratic.
+Exactly three orbits of this system go to the triangle.
+Transverse to the manifold the flow contracts with the rate $e^{-2/3}/3$.
+We prove an asymptotic phase by a contraction argument, and we cover the set of the initial conditions that go to a triangle by countably many Lipschitz images of sets of dimension $n-1$.
+
+\subsection{Status and limits}
+
+Each statement of this paper has one of the labels ``proved by hand'', ``computer-assisted'', ``cited'', ``conditional'' (on statements that the label names) or ``not proved'' (Conjecture~\ref{conj:alld}).
+Section~\ref{sec:verification} gives the label, the program and the command for each statement.
+It also gives the referee passes, the trust base and the list of what is not proved.
+The main limits are:
+\begin{itemize}
+\item Theorem~\ref{thm:C} is proved for $d = 3, \dots, 20$ only, and its proof needs a computer.
+\item For $\beta = \bc(d)$ and $n$ a multiple of $d+1$, the regular simplex is a degenerate equilibrium, and the question is open for $d \ge 3$.
+\item The theorems on the circle are for the model (USA). For the model (SA) on the circle, the collapse for $\beta < 2/3$ is in Remark~\ref{rem:SAcircle}; the end point $\beta = 2/3$ is not proved for (SA). For a number $n$ that 3 does not divide, the threshold on the circle is not known.
+\item An AI system made the proofs, the programs and the referee passes. No person has checked the proofs.
+\end{itemize}
+
+\section{Preliminaries}\label{sec:prelim}
+
+The formulas of this section are true for each $d \ge 2$.
+In Sections~\ref{sec:prelim} to~\ref{sec:three}, $\beta \ge 0$.
+
+\subsection{Weighted clusters}
+
+Let $x_1, \dots, x_N$ be points of $\Sph^{d-1}$ and let $w_1, \dots, w_N$ be positive numbers, the \emph{weights}.
+Two points $x_i$ and $x_j$ with $i \ne j$ can be equal.
+We write
+\[
+W_0 = \sum_{i} w_i, \qquad t_{ij} = \ip{x_i}{x_j}, \qquad h(t) = e^{-\beta t}, \qquad W_{ij} = w_i w_j\, h(t_{ij}) .
+\]
+The weighted models are
+\begin{align}
+\dot x_i &= P_i \sum_{j=1}^N \frac{w_j\, h(t_{ij})}{Z_i}\, x_j, \qquad Z_i = \sum_{k=1}^N w_k\, h(t_{ik}), \label{eq:SAw}\\
+\dot x_i &= \frac{1}{W_0}\, P_i \sum_{j=1}^N w_j\, h(t_{ij})\, x_j . \label{eq:USAw}
+\end{align}
+For $N = n$ and $w_i = 1$ these are (SA) and (USA).
+If some tokens are at the same point, they stay at the same point, and the different points obey~\eqref{eq:SAw} and~\eqref{eq:USAw} with the numbers of tokens as weights~\cite{Men26}.
+The two models have the same equilibria.
+The configuration $X = (x_1, \dots, x_N)$ is an equilibrium exactly if
+\begin{equation}\label{eq:EQ}
+\sum_{j=1}^N w_j\, h(t_{ij})\,(x_j - t_{ij}\, x_i) = 0 \qquad \text{for each } i .
+\end{equation}
+A configuration is \emph{collapsed} if all $x_i$ are equal.
+
+\subsection{The energy and its Hessian form}
+
+For $\beta \ne 0$ the \emph{energy} is
+\[
+\mathcal{E}(X) = \frac{1}{2\beta} \sum_{i,j=1}^N w_i w_j \bigl(e^{-\beta t_{ij}} - 1\bigr),
+\]
+and for $\beta = 0$ it is the limit $-\tfrac12 \sum_{i,j} w_i w_j t_{ij}$.
+(Section~\ref{sec:circle} uses the energy for negative $\beta$ also.)
+A \emph{tangent vector} at $X$ is a list $v = (v_1, \dots, v_N)$ of vectors of $\R^d$ with $\ip{v_i}{x_i} = 0$.
+For a tangent vector $v$ let
+\begin{equation}\label{eq:QX}
+Q_X(v) = \frac12 \sum_{i,j=1}^N W_{ij} \Bigl[\, \beta \bigl(\ip{v_i}{x_j} + \ip{x_i}{v_j}\bigr)^2 - 2 \ip{v_i}{v_j} + \bigl(|v_i|^2 + |v_j|^2\bigr)\, t_{ij} \Bigr] .
+\end{equation}
+
+\begin{lemma}[{\cite[Lemma~2.1]{Men26}}; cited]\label{lem:gradient}
+Let $d \ge 2$, $\beta \ge 0$ and $w \in \R^N_{>0}$.
+Parts (a), (b) and (c) are true for each real $\beta$.
+\begin{enumerate}
+\item The models \eqref{eq:SAw} and \eqref{eq:USAw} are gradient descent flows of $\mathcal{E}$: $\dot x_i = -(w_i Z_i)^{-1}\, \nabla_{x_i} \mathcal{E}$ for \eqref{eq:SAw} and $\dot x_i = -(W_0 w_i)^{-1}\, \nabla_{x_i} \mathcal{E}$ for \eqref{eq:USAw}, with the gradient on the sphere.
+\item $Q_X$ is the quadratic form of the Hessian of $\mathcal{E}$ on $(\Sph^{d-1})^N$ at $X$.
+\item At an equilibrium, the Jacobians of \eqref{eq:SAw} and of \eqref{eq:USAw} have real eigenvalues, and they have the same numbers of positive, zero and negative eigenvalues as the matrix of $-Q_X$. In particular, an equilibrium $X$ is linearly unstable for the two models exactly if $Q_X(v) < 0$ for a tangent vector $v$.
+\item Each trajectory of \eqref{eq:SAw} and of \eqref{eq:USAw} converges to one equilibrium for $t \to \infty$.
+\end{enumerate}
+\end{lemma}
+
+Part~(d) uses the gradient inequality of \L ojasiewicz~\cite{Loj84} for the analytic function $\mathcal{E}$.
+For~\eqref{eq:SAw} the factor $(w_i Z_i)^{-1}$ depends on the configuration.
+Thus~\eqref{eq:SAw} is a gradient flow of $\mathcal{E}$ for a metric that is not the product of the round metrics.
+The proof of~\cite[Lemma~2.1]{Men26} treats this case: the factors $Z_i$ have a positive lower bound and an upper bound, and thus the metric is uniformly equivalent to the product metric.
+
+\subsection{Translation directions and the translation trace}
+
+For a vector $u \in \R^d$, the \emph{translation direction} of $u$ is the tangent vector $Pu = (P_1 u, \dots, P_N u)$.
+The function $u \mapsto Q_X(Pu)$ is a quadratic form on $\R^d$.
+Let $\QQ$ be its matrix: $\QQ$ is the symmetric $d \times d$ matrix with $u^\top \QQ\, u = Q_X(Pu)$.
+We call it the \emph{translation matrix}.
+The \emph{translation trace} is
+\[
+\Str = \tr \QQ = \sum_{a=1}^d Q_X(P e_a),
+\]
+with the coordinate vectors $e_1, \dots, e_d$.
+
+\begin{lemma}[translation trace; {\cite[Theorem~3.1(1)]{Men26}}]\label{lem:trace}
+For each configuration,
+\[
+\Str = \sum_{i,j=1}^N W_{ij}\, F_d(t_{ij}), \qquad F_d(t) = (1 - t) \bigl[\, \beta\,(1 - t^2) - (d - 2 - t) \,\bigr] .
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $i$ and $j$ and let $t = t_{ij}$.
+We have $\ip{P_i e_a}{x_j} + \ip{x_i}{P_j e_a} = (1 - t)\,\ip{e_a}{x_i + x_j}$.
+Thus the sum of the squares of these numbers over $a$ is $(1-t)^2\,|x_i + x_j|^2 = 2 (1-t)^2 (1+t)$.
+Also $\sum_a |P_i e_a|^2 = \tr P_i = d - 1$ and $\sum_a \ip{P_i e_a}{P_j e_a} = \tr(P_i P_j) = d - 2 + t^2$.
+Put these three sums into~\eqref{eq:QX}.
+The term of the pair $(i,j)$ is $W_{ij}\,[\beta (1-t)^2(1+t) - (d - 2 + t^2) + (d-1)\,t]$, and $(d - 2 + t^2) - (d-1)\,t = (1-t)(d-2-t)$.
+\end{proof}
+
+If $\Str < 0$ at an equilibrium, then $Q_X(P e_a) < 0$ for one $a$, and the equilibrium is linearly unstable by Lemma~\ref{lem:gradient}(c).
+The condition~\eqref{eq:point} of Markdahl et al.\ is $F_d(t) < 0$ for each $t \in [-1,1)$.
+It gives $\Str < 0$ for each configuration that is not collapsed, and it does not use~\eqref{eq:EQ}.
+For $\beta > \bmin(d)$ the function $F_d$ is positive at some points of $(-1, 1)$.
+
+\subsection{The equilibrium identity}
+
+\begin{lemma}[{\cite[Lemma~3.3(2)]{Men26}}]\label{lem:nu}
+At each equilibrium,
+\[
+\sum_{i=1}^N \nu_i\, x_i = 0, \qquad \nu_i = \sum_{j=1}^N W_{ij}\,(1 - t_{ij}) .
+\]
+\end{lemma}
+
+\begin{proof}
+Multiply~\eqref{eq:EQ} by $w_i$ and add over $i$.
+The result is $\sum_{i,j} W_{ij}\, x_j - \sum_{i,j} W_{ij}\, t_{ij}\, x_i = 0$.
+The matrix $(W_{ij})$ is symmetric.
+Thus the first sum is $\sum_i \bigl(\sum_j W_{ij}\bigr) x_i$.
+\end{proof}
+
+Each $\nu_i$ is positive if the configuration is not collapsed.
+
+\subsection{From instability to collapse}\label{sec:collapse-step}
+
+\begin{proposition}\label{prop:collapse}
+Let $d \ge 2$, $\beta \ge 0$ and $n \ge 2$, and let the model be \textup{(SA)} or \textup{(USA)} on $(\Sph^{d-1})^n$.
+\begin{enumerate}
+\item The set of the initial conditions whose trajectory converges to a linearly unstable equilibrium has measure zero.
+\item Assume that each equilibrium of the $n$ tokens that is not collapsed is linearly unstable. Then almost every initial condition collapses.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The manifold $M = (\Sph^{d-1})^n$ is compact and has a countable base.
+The vector field is smooth.
+Thus the flow $\Phi_t$ is defined for each real $t$, and each $\Phi_t$ is a diffeomorphism.
+Let $U$ be the set of the linearly unstable equilibria.
+The points of $U$ are not isolated, because each rotation of an equilibrium is an equilibrium.
+
+\emph{Step 1 (a local centre-stable manifold at one equilibrium).}
+Let $p \in U$ and $f = \Phi_1$.
+Then $f$ is a diffeomorphism with $f(p) = p$, and its derivative at $p$ is the exponential of the Jacobian at $p$.
+Thus this derivative has an eigenvalue larger than $1$.
+The centre-stable manifold theorem gives an open neighbourhood $B_p$ of $p$ and an embedded $C^1$ disc $W_p$ that contains $p$, with these two properties.
+The dimension of $W_p$ is the number of the eigenvalues of the derivative with an absolute value of at most $1$; thus it is smaller than the dimension of $M$.
+Each point $x$ with $f^k(x) \in B_p$ for each integer $k \ge 0$ is in $W_p$.
+The theorem is a statement at one fixed point.
+It does not need an isolated fixed point.
+The disc $W_p$ has measure zero.
+
+\emph{Step 2 (a countable cover).}
+The sets $B_p$, $p \in U$, cover $U$.
+Because $M$ has a countable base, a countable family $B_{p_1}, B_{p_2}, \dots$ covers $U$.
+
+\emph{Step 3 (pullback).}
+Let $x$ be an initial condition whose trajectory converges to a point $q \in U$.
+Then $q \in B_{p_j}$ for some $j$.
+The set $B_{p_j}$ is open.
+Thus there is an integer $m \ge 0$ with $\Phi_t(x) \in B_{p_j}$ for each $t \ge m$.
+Then $f^k(\Phi_m(x)) \in B_{p_j}$ for each $k \ge 0$, and $\Phi_m(x) \in W_{p_j}$ by Step~1.
+Thus $x \in \Phi_{-m}(W_{p_j})$.
+The set of these initial conditions is thus a subset of the union of the sets $\Phi_{-m}(W_{p_j})$ over all $j$ and all integers $m \ge 0$.
+Each of these sets is the image of a set of measure zero under a diffeomorphism.
+The union is countable.
+Thus it has measure zero.
+This is part~(a).
+
+\emph{Step 4 (convergence).}
+By Lemma~\ref{lem:gradient}(d), each trajectory converges to one equilibrium.
+By the assumption, each equilibrium that is not collapsed is in $U$.
+Thus each initial condition outside the set of Step~3 collapses.
+This is part~(b).
+\end{proof}
+
+\paragraph{Status of this step.}
+Steps~2, 3 and~4 are by hand; Step~4 uses Lemma~\ref{lem:gradient}(d), which is cited.
+Step~1 is the centre-stable manifold theorem.
+Criscitiello et al.~\cite{CRMB26} use the same step and cite Shub~\cite[Theorem~III.7 and Exercise~III.3]{Shu87} for it.
+We verified that citation in the text of~\cite{CRMB26}.
+We did not read the book~\cite{Shu87}.
+Thus Step~1 was not compared with the exact text of the theorem and of the exercise there.
+The earlier paper~\cite[proof of Theorem~3.1]{Men26} uses the same argument, with rational times in Step~3, and gives no reference for Step~1.
+
+\section{Collapse for \texorpdfstring{$\beta \le d-2$}{beta <= d-2}}\label{sec:A}
+
+Let
+\[
+\phi(t) = h(t)\,(1 - t), \qquad L_1 = \sum_{i,j=1}^N W_{ij}\,(1 - t_{ij})\, t_{ij} .
+\]
+
+\begin{lemma}\label{lem:L1}
+Let $\beta > -1/2$.
+At each equilibrium,
+\[
+W_0\, L_1 = \frac12 \sum_{i,j,k=1}^N w_i w_j w_k\, \bigl(\phi(t_{ij}) - \phi(t_{ik})\bigr)\,\bigl(t_{ij} - t_{ik}\bigr) \ \le\ 0 .
+\]
+The two sides are $0$ only for a collapsed configuration.
+\end{lemma}
+
+\begin{proof}
+We have $\nu_i = \sum_j w_i w_j\, \phi(t_{ij})$.
+Take the inner product of the identity of Lemma~\ref{lem:nu} with the vector $\sum_k w_k x_k$:
+\begin{equation}\label{eq:star}
+\sum_{i,j,k} w_i w_j w_k\, \phi(t_{ij})\, t_{ik} = 0 .
+\end{equation}
+By definition, $W_0 L_1 = \sum_{i,j,k} w_i w_j w_k\, \phi(t_{ij})\, t_{ij}$.
+Subtract~\eqref{eq:star}:
+\[
+W_0 L_1 = \sum_{i,j,k} w_i w_j w_k\, \phi(t_{ij})\,(t_{ij} - t_{ik}) .
+\]
+Exchange the names $j$ and $k$ and take the mean of the two forms.
+This is the formula of the lemma.
+
+We have $\phi'(t) = -e^{-\beta t}\,(\beta (1 - t) + 1)$.
+For $\beta > -1/2$ and $t \in [-1,1]$, $\beta(1-t) + 1 > 0$.
+Thus $\phi$ is strictly decreasing, and each term $(\phi(s) - \phi(t))(s - t)$ is at most $0$, with the value $0$ only for $s = t$.
+If the sum is $0$, then $t_{ij} = t_{ik}$ for all $i, j, k$.
+With $k = i$ this gives $t_{ij} = 1$ for all $i, j$.
+\end{proof}
+
+\begin{theorem}[proved by hand]\label{thm:Aexact}
+Let $d \ge 3$, $N \ge 2$, $w \in \R^N_{>0}$ and $0 \le \beta \le d - 2$.
+At each equilibrium of \eqref{eq:SAw} and \eqref{eq:USAw} on $\Sph^{d-1}$ that is not collapsed,
+\[
+\Str = - \sum_{i,j=1}^N W_{ij}\,(1 - t_{ij}) \bigl[\, (d - 2 - \beta) + \beta\, t_{ij}^2 \,\bigr] + L_1 \ <\ 0 .
+\]
+Thus each such equilibrium is linearly unstable.
+\end{theorem}
+
+\begin{proof}
+We have $\beta (1 - t^2) - (d - 2 - t) = -[(d - 2 - \beta) + \beta t^2] + t$.
+With Lemma~\ref{lem:trace} this gives the formula for $\Str$.
+For $0 \le \beta \le d-2$ each term of the first sum is at least $0$.
+By Lemma~\ref{lem:L1}, $L_1 < 0$.
+Thus $\Str < 0$.
+Then $Q_X(P e_a) < 0$ for one coordinate vector $e_a$, and the equilibrium is linearly unstable by Lemma~\ref{lem:gradient}(c).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Theorem~\ref{thm:Aexact} permits equal points.
+Thus it applies to each equilibrium of the $n$ tokens, with $N = n$ and $w_i = 1$.
+This is the first statement.
+The second statement follows from Proposition~\ref{prop:collapse}.
+\end{proof}
+
+\begin{remark}\label{rem:A}
+\begin{enumerate}
+\item The end point $\beta = d-2$ is included.
+\item The proof uses the equilibrium condition only through Lemma~\ref{lem:nu}. It does not use the geometry of the support or the number of clusters.
+\item The range $[0, \bmin(d)]$ of~\cite[Theorem~3.1(2)]{Men26} comes from $F_d \le 0$ at each point, with one more argument at the end point $\bmin(d)$ for $d \ge 4$. Condition~\eqref{eq:point} is the strict inequality $F_d < 0$ on $[-1, 1)$; its range is $\beta < \bmin(d)$ for $d \ge 4$ and $\beta \le 1/2$ for $d = 3$. Lemma~\ref{lem:L1} uses the equilibrium condition, and this gives the larger range. The interval that is left, $(d-2, \bc(d))$, has the length $2/(d+1)$.
+\item Open Problem~1 of~\cite{Men26} is for $\bmin(d) < \beta < \bc(d)$ and for one class of equilibria (Section~\ref{sec:question}). It asks if such an equilibrium can be linearly stable or can have $\Str \ge 0$. Theorem~\ref{thm:Aexact} answers a wider form of the problem for $\beta \le d-2$: no equilibrium that is not collapsed is linearly stable, and none has $\Str \ge 0$.
+\end{enumerate}
+\end{remark}
+
+\section{Three-point certificates on spheres}\label{sec:three}
+
+The method of this section is the three-point certificate of Dunkley~\cite{Dun26}, who made it for the circle.
+We use it on $\Sph^{d-1}$ with kernels that are functions of an inner product.
+Two parts go further than the method of~\cite{Dun26}: the weight matrix in the trace (Section~\ref{sec:weighted}) and the explicit family of Section~\ref{sec:family}.
+
+\subsection{The three-point identity}
+
+Let $K$ be a function on $[-1,1]$, the \emph{kernel}.
+Let $X$ be an equilibrium.
+For each $i$ let $u_i = \sum_k w_k\, K(t_{ik})\, x_k$.
+Take the inner product of~\eqref{eq:EQ} for the index $i$ with $u_i$, multiply by $w_i$, and add over $i$.
+Because $\ip{x_j - t_{ij} x_i}{x_k} = t_{jk} - t_{ij} t_{ik}$, the result is
+\begin{equation}\label{eq:ID}
+\sum_{i,j,k} w_i w_j w_k\, K(t_{ik})\, h(t_{ij})\,(t_{jk} - t_{ij} t_{ik}) = 0 .
+\end{equation}
+The sum is over all ordered triples of indices, and equal indices are included.
+Exchange the names $i$ and $j$.
+Because $t_{ij} = t_{ji}$, we get
+\begin{equation}\label{eq:ID2}
+\sum_{i,j,k} w_i w_j w_k\, K(t_{jk})\, h(t_{ij})\,(t_{ik} - t_{ij} t_{jk}) = 0 .
+\end{equation}
+
+\subsection{The weighted translation trace}\label{sec:weighted}
+
+Let $u \in \R^d$ and $y_i = \ip{u}{x_i}$.
+For $v_i = P_i u$ we have $\ip{v_i}{x_j} + \ip{x_i}{v_j} = (y_i + y_j)(1 - t_{ij})$, $\ip{v_i}{v_j} = |u|^2 - y_i^2 - y_j^2 + y_i y_j t_{ij}$ and $|v_i|^2 = |u|^2 - y_i^2$.
+With~\eqref{eq:QX},
+\[
+Q_X(Pu) = \frac12 \sum_{i,j} W_{ij} \Bigl[\, \beta (1 - t_{ij})^2 (y_i + y_j)^2 - 2 |u|^2 (1 - t_{ij}) + (y_i^2 + y_j^2)(2 - t_{ij}) - 2\, t_{ij}\, y_i y_j \Bigr] .
+\]
+For $u = x_k$ this is $Q_X(P x_k) = \sum_{i,j} W_{ij}\, q(t_{ij}; t_{ik}, t_{jk})$ with
+\[
+q(x; y, z) = \frac12 \Bigl[\, \beta (1 - x)^2 (y + z)^2 - 2 (1 - x) + (y^2 + z^2)(2 - x) - 2 x y z \,\Bigr] .
+\]
+Let $\kappa \ge 0$ be a number, and let
+\[
+A = W_0\, I + \kappa \sum_{k} w_k\, x_k x_k^\top .
+\]
+The matrix $A$ is positive definite.
+Because $\tr(\QQ\, x_k x_k^\top) = Q_X(P x_k)$,
+\begin{equation}\label{eq:wtrace}
+\tr(\QQ A) = W_0\, \Str + \kappa \sum_k w_k\, Q_X(P x_k) = \sum_{i,j,k} w_i w_j w_k\, h(t_{ij}) \bigl[\, F_d(t_{ij}) + \kappa\, q(t_{ij}; t_{ik}, t_{jk}) \,\bigr] .
+\end{equation}
+We call $\tr(\QQ A)$ the \emph{weighted translation trace}.
+For $\kappa = 0$ it is $W_0\, \Str$.
+
+\begin{lemma}\label{lem:wtrace}
+If $\tr(\QQ A) < 0$ at an equilibrium, then the equilibrium is linearly unstable.
+\end{lemma}
+
+\begin{proof}
+If $\QQ$ is positive semidefinite, then $\tr(\QQ A) = \tr(A^{1/2} \QQ A^{1/2}) \ge 0$.
+Thus $\QQ$ is not positive semidefinite, and $Q_X(Pu) < 0$ for a vector $u$.
+Lemma~\ref{lem:gradient}(c) gives the instability.
+\end{proof}
+
+\subsection{The certificate function}
+
+For a kernel $K$ and a number $\kappa \ge 0$ let
+\begin{align*}
+B(x; y, z) &= 2 F_d(x) + 2 \kappa\, q(x; y, z) + K(y)(z - x y) + K(z)(y - x z), \\
+P(a, b, c) &= h(a)\, B(a; b, c) + h(b)\, B(b; a, c) + h(c)\, B(c; a, b) .
+\end{align*}
+The function $B$ is symmetric in $(y, z)$.
+Thus $P$ is symmetric in $(a, b, c)$.
+A \emph{triple} is a point $(a, b, c) = (t_{ij}, t_{ik}, t_{jk})$.
+Let $\EL$ be the elliptope
+\[
+\EL = \bigl\{ (a, b, c) \in [-1, 1]^3 : 1 + 2abc - a^2 - b^2 - c^2 \ge 0 \bigr\} .
+\]
+Each triple is in $\EL$, because the Gram matrix of three unit vectors is positive semidefinite.
+For $d \ge 3$ each point of $\EL$ is a triple.
+For $d = 2$ the triples are the points of $\EL$ with $1 + 2abc - a^2 - b^2 - c^2 = 0$.
+Indices can be equal.
+Thus the triples $(1, t, t)$ are in $\EL$.
+We use four special triples, with $t_0 = -1/d$:
+\[
+\sV = (1, 1, 1), \qquad \sT = (t_0, t_0, t_0), \qquad \sE = (1, t_0, t_0), \qquad \mathsf{O} = (0, 0, 0) .
+\]
+$\sT$ is the triple of three different vertices of the regular simplex, $\sE$ is the triple of two vertices of which one is taken two times, and $\mathsf{O}$ is the triple of three orthonormal vectors.
+
+\begin{proposition}[certificate principle]\label{prop:cert}
+At each equilibrium,
+\[
+6\, \tr(\QQ A) = \sum_{i,j,k} w_i w_j w_k\, P(t_{ij}, t_{ik}, t_{jk}) .
+\]
+If $P \le 0$ on $\EL$, then $\tr(\QQ A) \le 0$ at each equilibrium.
+If, in addition, $P < 0$ at one triple of the equilibrium, then the equilibrium is linearly unstable.
+\end{proposition}
+
+\begin{proof}
+Add two times~\eqref{eq:wtrace}, \eqref{eq:ID} and~\eqref{eq:ID2}.
+The result is $\sum_{i,j,k} w_i w_j w_k\, h(t_{ij})\, B(t_{ij}; t_{ik}, t_{jk}) = 2 \tr(\QQ A)$.
+The other two terms of $P$ give the same sum after a change of the names of the indices ($j \leftrightarrow k$ for the second term, $i \leftrightarrow k$ for the third term).
+Thus the triple sum of $P$ is three times this value.
+The last sentence follows from Lemma~\ref{lem:wtrace}.
+\end{proof}
+
+For $d = 2$ and $\kappa = 0$ the identity of the proposition is the identity of~\cite{Dun26} (Remark~\ref{rem:bridge}).
+On the circle the inequality is necessary only at the triples of the circle, not on all of $\EL$.
+
+\subsection{The plain form stops at \texorpdfstring{$d-2$}{d-2}}\label{sec:plain}
+
+Let $\kappa = 0$.
+We call this the \emph{plain form}.
+
+\begin{proposition}[proved by hand]\label{prop:plain}
+Let $d \ge 3$ and $\kappa = 0$.
+For each kernel $K$, $P(\mathsf{O}) = 6\,(\beta - (d-2))$.
+Thus, for $\beta > d-2$, no kernel gives $P \le 0$ on $\EL$.
+\end{proposition}
+
+\begin{proof}
+For $a = b = c = 0$ each kernel term has the factor $z - xy = 0$, and $F_d(0) = \beta - (d-2)$.
+For $d \ge 3$ there are three orthonormal vectors, and $\mathsf{O} \in \EL$.
+\end{proof}
+
+This is a limit of the method.
+It is not a statement about equilibria, because $P \le 0$ is only a sufficient condition.
+
+\begin{remark}[Theorem~\ref{thm:Aexact} as a certificate]\label{rem:Kminus1}
+In this language, Theorem~\ref{thm:Aexact} is the plain form with the constant kernel $K = -1$.
+The vector $u_i$ is then $-\sum_k w_k x_k$, the weighted centre of mass with the sign changed.
+For this kernel,
+\begin{multline*}
+P(a,b,c) = -\Bigl[\, 2 (d - 2 - \beta)\bigl(\phi(a) + \phi(b) + \phi(c)\bigr) + 2 \beta \bigl(a^2 \phi(a) + b^2 \phi(b) + c^2 \phi(c)\bigr) \\
++ (\phi(a) - \phi(b))(b - a) + (\phi(a) - \phi(c))(c - a) + (\phi(b) - \phi(c))(c - b) \,\Bigr] .
+\end{multline*}
+For $0 \le \beta \le d-2$ each of the three parts in the brackets is at least $0$ on the full cube $[-1,1]^3$.
+Thus the proof needs no analysis of the elliptope and no computer.
+\end{remark}
+
+With a weight $\kappa > 0$ the value at $\mathsf{O}$ is $P(\mathsf{O}) = 6\,(\beta - (d-2)) - 6 \kappa$, because $q(0; 0, 0) = -1$.
+Thus the weighted trace removes the limit of Proposition~\ref{prop:plain}.
+
+\subsection{An explicit family}\label{sec:family}
+
+For $d \ge 2$ let
+\begin{align*}
+\kappa_d &= \frac{d\,(3d - 1)}{(d - 1)(d^2 + 2d - 1)}, &
+k_1(d) &= -\frac{3d - 1}{d + 1} \Bigl( \frac{2d}{d - 1} + \kappa_d \Bigr), \\
+k_0(d) &= -\kappa_d\,(d - 2) + \frac{k_1(d)}{d}, &
+K_d(t) &= k_0(d) + k_1(d)\, t .
+\end{align*}
+These are rational numbers.
+Let $P_d$ be the function $P$ with $\kappa = \kappa_d$ and $K = K_d$.
+Table~\ref{tab:family} gives some values.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$d$ & $\bc(d)$ & $\kappa_d$ & $k_0(d)$ & $k_1(d)$ \\
+\midrule
+3 & $3/2$ & $6/7$ & $-24/7$ & $-54/7$ \\
+4 & $12/5$ & $44/69$ & $-1067/345$ & $-836/115$ \\
+5 & $10/3$ & $35/68$ & $-301/102$ & $-1435/204$ \\
+6 & $30/7$ & $102/235$ & $-4743/1645$ & $-11322/1645$ \\
+7 & $21/4$ & $35/93$ & $-265/93$ & $-210/31$ \\
+8 & $56/9$ & $184/553$ & $-14099/4977$ & $-33304/4977$ \\
+12 & $132/13$ & $420/1837$ & $-67515/23881$ & $-154980/23881$ \\
+20 & $380/21$ & $1180/8341$ & $-501323/175161$ & $-1105660/175161$ \\
+\bottomrule
+\end{tabular}
+\caption{The family $(\kappa_d, K_d)$ for some $d$.}
+\label{tab:family}
+\end{table}
+
+\paragraph{The origin of the family.}
+For a linear kernel $K$, exact algebra gives
+$P(t,t,t) = 6\, h(t)(1 - t)\, R(t)$ and $P(1,t,t) = 2\, h(t)(1 - t)\, R_E(t)$ with
+\begin{align*}
+R(t) &= \beta (1 - t^2) - (d - 2) + t + \kappa \bigl( 2 \beta t^2 (1 - t) - 1 + 2 t^2 \bigr) + K(t)\, t, \\
+R_E(t) &= 2 \bigl( \beta (1 - t^2) - (d - 2) + t \bigr) + (1 + t) \bigl( \kappa (\beta (1 - t^2) + t) + K(t) \bigr) .
+\end{align*}
+The regular simplex with $d+1$ clusters of weight $1$ has the triples $\sV$, $\sT$ and the permutations of $\sE$.
+Its triple sum is
+\begin{equation}\label{eq:simplexsum}
+(d+1)\, d\, (d-1)\, P(\sT) + 3 (d+1)\, d\, P(\sE) + (d+1)\, P(\sV) = 6 \tr(\QQ A),
+\end{equation}
+and $P(\sV) = 0$ for each kernel and each $\kappa$.
+For this configuration $A = (d+1)(1 + \kappa/d)\, I$ and $\Str = (d+1)\, d\, h(t_0)\, F_d(t_0)$.
+The number $F_d(t_0)$ is $0$ for $\beta = \bc(d)$ and positive for $\beta > \bc(d)$.
+Thus $(d-1) P(\sT) + 3 P(\sE) = 0$ at $\beta = \bc(d)$.
+A certificate at $\bc(d)$ must thus have $P(\sT) = 0$ and $P(\sE) = 0$, and $t_0$ must be a point of maximum on the two lines $(t,t,t)$ and $(1,t,t)$.
+This gives four conditions at $\beta = \bc(d)$:
+\[
+R(t_0) = R'(t_0) = R_E(t_0) = R_E'(t_0) = 0 .
+\]
+A computation with a computer algebra system, with $d$ as a symbol, shows that the four conditions have exactly one solution $(\kappa, k_0, k_1)$, and that this solution is the family above.
+
+\begin{proposition}[no certificate above $\bc(d)$; proved by hand]\label{prop:above}
+Let $d \ge 2$ and $\beta > \bc(d)$.
+For each $\kappa \ge 0$ and each kernel $K$, $P(\sT) > 0$ or $P(\sE) > 0$.
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:simplexsum}, $(d+1)\, d\, [(d-1) P(\sT) + 3 P(\sE)] = 6\, (d+1)(1 + \kappa/d)\, \Str > 0$.
+\end{proof}
+
+This is necessary, because the simplex is stable for $\beta > \bc(d)$.
+
+\subsection{The inequality}
+
+\begin{theorem}[computer-assisted]\label{thm:B}
+Let $d$ be one of $3, 4, \dots, 20$, and let $d - 2 \le \beta \le \bc(d)$.
+Then $P_d(a, b, c) \le 0$ for each $(a, b, c) \in \EL$.
+Moreover, $P_d(a, b, c) = 0$ only in these cases: $(a, b, c) = \sV$; or $\beta = \bc(d)$ and $(a, b, c)$ is $\sT$ or a permutation of $\sE$.
+\end{theorem}
+
+The proof is one dimension at a time.
+It is the argument of Section~\ref{sec:Bargument} together with a finite list of exact identities and of inequalities.
+The program \prog{fable\_sphere\_threepoint.py}, subcommand \prog{certify}, checks each identity with exact arithmetic and each inequality with rigorous enclosures in ball arithmetic (Arb~\cite{Joh17} through python-flint~0.9.0, precision 80 bits).
+
+\subsubsection{The argument}\label{sec:Bargument}
+
+$P_d$ is symmetric.
+Thus it is sufficient to treat the triples with $a \ge b \ge c$.
+Let $\bc = \bc(d)$.
+The numbers $r_V$, $r_T$, $\varepsilon_0$, $r_E$ and $\delta$ are rational and depend on $d$ (Table~\ref{tab:B}).
+Let $a_E = 1 - \varepsilon_0^2/2 + \varepsilon_0^4/24$.
+
+\paragraph{Step 0 (exact arithmetic on the code of the certified function).}
+The other steps use two functions of the program: \prog{P\_val} (the value of $P$) and \prog{P\_all} (the value and the four first derivatives, coded by hand).
+Step~0 evaluates these two functions with exact numbers.
+The exact numbers are rational numbers and finite sums of terms $q\, e^{\ell}$ with rational $q$ and $\ell$.
+The exact derivatives of \prog{P\_val} come from automatic differentiation of first order over these numbers.
+The program declares such a sum to be zero only if each coefficient $q$ is zero after it collects the terms with the same $\ell$.
+This direction needs no theorem about exponentials.
+The identities are, for each $d$:
+\begin{itemize}
+\item[(0a)] at $\beta = \bc$: $P(\sT) = 0$ and $\partial_a P = \partial_b P = \partial_c P = 0$ at $\sT$;
+\item[(0b)] at $\beta = \bc$: $P(\sE) = 0$ and $\partial_b P = \partial_c P = 0$ at $\sE$;
+\item[(0c)] $P(\sV) = 0$ for each $\beta$ (the value $P(1,1,1)$ is $e^{-\beta}$ times a polynomial in $\beta$, and this polynomial is the zero polynomial);
+\item[(0d)] the value and the four derivatives of \prog{P\_all} are equal to \prog{P\_val} and to its derivatives. The program checks this as an identity of expressions in $(a, b, c, \beta)$ with sympy, and again at 10 rational points with the exact numbers.
+\end{itemize}
+
+\paragraph{Step V (the vertex).}
+Certified inequality: $\partial_a P > 0$ on the box $[1 - r_V, 1]^3$, for each $\beta \in [d-2, \bc]$.
+By symmetry, $\partial_b P > 0$ and $\partial_c P > 0$ on the same box.
+Thus $P(a,b,c) \le P(1,b,c) \le P(1,1,c) \le P(\sV) = 0$ on the box, with equality only at $\sV$.
+
+\paragraph{Step T (the simplex triple).}
+Let $B_T = [t_0 - r_T, t_0 + r_T]^3$.
+Certified inequalities:
+\begin{itemize}
+\item[(T1)] at $\beta = \bc$, the Hessian of $P$ in $(a,b,c)$ is negative definite on $B_T$;
+\item[(T2)] the box $B_T \times [d-2, \bc]$ has a finite cover by boxes, and on each box of the cover one of these two inequalities is certified: $1 + 2abc - a^2 - b^2 - c^2 < 0$ (then the box has no point of $\EL$), or $\partial_\beta P > 0$.
+\end{itemize}
+By (T1) and (0a), $P$ is strictly concave on $B_T$ with a critical point at $\sT$.
+Thus $P \le 0$ on $B_T$ at $\beta = \bc$, with equality only at $\sT$.
+Let $x \in B_T \cap \EL$ and $\beta' \in [d-2, \bc]$.
+A box of the cover of (T2) contains the point $(x, \beta')$.
+The first inequality is false at $x$, because $x \in \EL$.
+Thus the second inequality is certified on this box, and $\partial_\beta P(x; \beta') > 0$.
+Thus $P(x; \beta) < P(x; \bc) \le 0$ for each $\beta < \bc$.
+
+\paragraph{Step E (the triple with two equal points).}
+Each triple of $\EL$ with the first coordinate $a = \cos\varepsilon$ has the form $(\cos\varepsilon,\ b,\ b\cos\varepsilon + \eta \sin\varepsilon)$ with $\eta \in [-1, 1]$.
+(The exact range of $\eta$ is smaller: $|\eta| \le \sqrt{1 - b^2}$. A larger set is permitted.)
+Let
+\[
+\Gamma(\varepsilon, b; \eta) = P(\cos\varepsilon,\ b,\ b\cos\varepsilon + \eta\sin\varepsilon) \qquad \text{at } \beta = \bc .
+\]
+Then $\Gamma(0, b; \eta) = P(1, b, b)$ for each $\eta$.
+By (0b), $\Gamma(0, t_0; \eta) = 0$, $\partial_b \Gamma = 0$ and $\partial_\varepsilon \Gamma = \eta\, \partial_c P(\sE) = 0$ at $(0, t_0)$.
+Certified inequalities:
+\begin{itemize}
+\item[(E1)] the Hessian of $\Gamma$ in $(\varepsilon, b)$ is negative definite on $[0, \varepsilon_0] \times [t_0 - r_E, t_0 + r_E]$, for each $\eta \in [-1, 1]$;
+\item[(E2)] $\cos\varepsilon_0 < a_E$;
+\item[(E3)] the statement of (T2) for the box $[a_E, 1] \times [t_0 - r_E, t_0 + r_E] \times J \times [d-2, \bc]$ in place of $B_T \times [d-2, \bc]$, where $J$ is the part of $[t_0 - r_E - \delta, t_0 + r_E + \delta]$ in $[-1, 1]$;
+\item[(E4)] $|t_0 \pm r_E|\,(1 - a_E) + \sqrt{1 - a_E^2} < \delta$.
+\end{itemize}
+By (E1), for each $\eta$, $\Gamma$ is strictly concave with a critical point at $(0, t_0)$.
+Thus $\Gamma \le 0$, with equality only at $(0, t_0)$.
+By (E2), each triple of $\EL$ with $a \ge a_E$ and $|b - t_0| \le r_E$ is covered.
+Thus $P \le 0$ there at $\beta = \bc$, with equality only at $\sE$.
+For such a triple, $|c - b| \le |b|(1 - a) + \sqrt{1 - a^2}$, and the right side is largest for $a = a_E$.
+By (E4) the triple is in the box of (E3).
+By (E3) and the argument of Step~T, $\partial_\beta P > 0$ at this triple for each $\beta' \in [d-2, \bc]$.
+Thus $P(x; \beta) < P(x; \bc) \le 0$ for $\beta < \bc$.
+
+\paragraph{Step bulk.}
+This step is a branch-and-bound search on boxes in $(a, b, c, s)$, with $\beta = (d-2) + s\,(\bc - (d-2))$ and $s \in [0,1]$.
+The root box is $[-1,1]^3 \times [0,1]$.
+The program closes a box in one of these cases:
+\begin{itemize}
+\item[(i)] the box has no point with $a \ge b \ge c$;
+\item[(ii)] the $(a,b,c)$ part of the box is in the region of Step~V, Step~T or Step~E. The region of Step~V is the cube $[1 - r_V, 1]^3$. The region of Step~T is the cube $B_T$. The region of Step~E is the set of the points with $a \ge a_E$ and $|b - t_0| \le r_E$; it has no condition on $c$;
+\item[(iii)] $1 + 2abc - a^2 - b^2 - c^2 < 0$ on the box (no point of $\EL$);
+\item[(iv)] $P < 0$ on the box, by direct ball evaluation;
+\item[(v)] $P < 0$ on the box, by the mean value form $P(\mathrm{mid}) + \sum_i \sup |\partial_i P|\, \mathrm{rad}_i < 0$.
+\end{itemize}
+In each other case the program bisects one coordinate.
+A closed box is a \emph{leaf}.
+
+\paragraph{Audit of the cover.}
+The proof does not rest on the recursion of the search.
+The search adds each leaf to a list, with its rule.
+The mid points and the radii are dyadic numbers.
+Thus the audit can write each leaf with exact integers (with a unit $2^{-m}$).
+The audit does not use the order of the search.
+It checks:
+\begin{itemize}
+\item[(A1)] each leaf is a box with positive widths inside the root box;
+\item[(A2)] no two leaves have a common interior point (a test of each pair of leaves, integer arithmetic);
+\item[(A3)] the sum of the exact volumes of the leaves is the volume of the root box (integer arithmetic);
+\item[(A4)] the rule of each leaf, again from the integer data. For the rules (i) and (ii) these are exact tests with integers and with the exact rational bounds of the regions. For the rules (iii), (iv) and (v) the audit makes a new Arb evaluation on balls that it makes from the exact rational end points.
+\end{itemize}
+(A1), (A2) and (A3) prove that the leaves cover the root box: the union of the leaves is a closed subset of the root box with the full volume.
+Its complement in the root box is open and has the volume $0$.
+Thus the complement is empty.
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}, given the certified statements]
+Each point of the root box is in a leaf, and the rule of the leaf is true.
+A leaf of type (i) has no triple with $a \ge b \ge c$.
+A leaf of type (iii) has no triple of $\EL$.
+Thus each triple of $\EL$ with $a \ge b \ge c$ and each $\beta \in [d-2, \bc]$ is in a leaf of type (ii), (iv) or (v).
+In a leaf of type (iv) or (v), $P_d < 0$.
+In a leaf of type (ii), Steps V, T and E give $P_d \le 0$, with the zeros of the theorem.
+\end{proof}
+
+\subsubsection{The arithmetic}
+
+Each function value and each derivative is an Arb ball that contains the true value for each point of the box.
+The parameters $\kappa_d$, $k_0$, $k_1$, $t_0$, $\bc$ and the sizes of the regions are exact rational numbers.
+In Steps V, T and E the boxes have exact rational end points, and the program bisects them exactly.
+In the bulk search the mid points and the radii are dyadic numbers, and each bisection is exact in binary floating point.
+The program stops with the result ``undecided'' if one coordinate gets 50 bisections; the largest number in the runs was 15.
+The number $\beta$ is the Arb ball of $(d-2) + s\,(\bc - (d-2))$.
+Thus the root box contains the full range of $\beta$.
+The Hessians come from automatic differentiation of second order over Arb balls.
+A Hessian $H$ is negative definite if the leading minors of $-H$ are certified positive balls.
+The first derivatives are coded by hand; (0d) proves with exact algebra that they are the derivatives of \prog{P\_val}.
+
+A global monotonicity of $P_d$ in $\beta$ is false: a scan found $\partial_\beta P < 0$ at $(1, -1, -1)$.
+For this reason the program uses the monotonicity only near $\sT$ and $\sE$, and $\beta$ is a variable of the bulk search.
+
+\subsubsection{The runs}
+
+Table~\ref{tab:B} gives the data of the runs.
+For each $d = 3, \dots, 20$ the output of \prog{certify} has these results.
+The identities (0a) to (0d) are true.
+Steps V, T and E pass with the sizes of the table.
+The bulk search ends with the status ``ok''.
+The audit reports: each leaf is inside the root box; $0$ pairs of leaves have a common interior point; the ratio of the volume sum to the root volume is $1$; the rule tests have $0$ failures.
+The program prints \texttt{CERTIFIED} for a dimension only if Step~0, the local steps, the bulk search and the audit pass.
+It printed \texttt{CERTIFIED} for each $d = 3, \dots, 20$.
+The program tries a fixed list of region sizes from large to small and uses the first size that passes each local test.
+The three runs ($d = 3, \dots, 8$ with the controls; $d = 9, \dots, 12$; $d = 13, \dots, 20$) had the times 264.0~s, 108.9~s and 336.6~s.
+The option \prog{--leaves-dir} writes each list of leaves to a text file.
+The subcommand \prog{audit} made the same audit from the 18 files in new processes, with the same result.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rcccccc@{\hspace{10pt}}rrrrcc@{}}
+\toprule
+ & & \multicolumn{5}{c}{local steps} & \multicolumn{6}{c}{bulk search and audit} \\
+\cmidrule(lr){3-7}\cmidrule(l){8-13}
+$d$ & $\bc(d)$ & $r_V$ & $r_T$ & $\varepsilon_0$ & $r_E$ & $\delta$ & boxes & leaves & (iv) & (v) & bis. & unit \\
+\midrule
+3 & $3/2$ & $1/4$ & $1/10$ & $1/8$ & $1/16$ & $33/256$ & 15679 & 7840 & 0 & 6227 & 9 & $2^{-8}$ \\
+4 & $12/5$ & $1/4$ & $1/10$ & $1/8$ & $1/16$ & $33/256$ & 11727 & 5864 & 65 & 4536 & 9 & $2^{-8}$ \\
+5 & $10/3$ & $1/4$ & $1/10$ & $1/10$ & $1/20$ & $105/1024$ & 10189 & 5095 & 84 & 3917 & 9 & $2^{-8}$ \\
+6 & $30/7$ & $1/4$ & $1/24$ & $1/10$ & $1/32$ & $105/1024$ & 10885 & 5443 & 154 & 4131 & 9 & $2^{-8}$ \\
+7 & $21/4$ & $1/8$ & $1/32$ & $1/16$ & $1/32$ & $33/512$ & 11461 & 5731 & 248 & 4195 & 11 & $2^{-10}$ \\
+8 & $56/9$ & $1/8$ & $1/32$ & $1/16$ & $1/32$ & $33/512$ & 10817 & 5409 & 316 & 3914 & 11 & $2^{-10}$ \\
+9 & $36/5$ & $1/8$ & $1/48$ & $1/16$ & $1/64$ & $33/512$ & 11733 & 5867 & 412 & 4148 & 11 & $2^{-10}$ \\
+10 & $90/11$ & $1/8$ & $1/48$ & $1/32$ & $1/64$ & $17/512$ & 12077 & 6039 & 538 & 4167 & 13 & $2^{-12}$ \\
+11 & $55/6$ & $1/8$ & $1/48$ & $1/32$ & $1/64$ & $17/512$ & 11819 & 5910 & 643 & 3966 & 13 & $2^{-12}$ \\
+12 & $132/13$ & $1/8$ & $1/48$ & $1/32$ & $1/64$ & $17/512$ & 11879 & 5940 & 787 & 3855 & 13 & $2^{-12}$ \\
+13 & $78/7$ & $1/8$ & $1/48$ & $1/32$ & $1/64$ & $17/512$ & 12057 & 6029 & 927 & 3763 & 13 & $2^{-12}$ \\
+14 & $182/15$ & $1/8$ & $1/48$ & $1/32$ & $1/64$ & $17/512$ & 12323 & 6162 & 1072 & 3707 & 13 & $2^{-12}$ \\
+15 & $105/8$ & $1/8$ & $1/48$ & $1/32$ & $1/64$ & $17/512$ & 12061 & 6031 & 1181 & 3528 & 13 & $2^{-12}$ \\
+16 & $240/17$ & $1/16$ & $1/96$ & $1/32$ & $1/128$ & $17/512$ & 13323 & 6662 & 1340 & 3859 & 13 & $2^{-12}$ \\
+17 & $136/9$ & $1/16$ & $1/96$ & $1/32$ & $1/128$ & $17/512$ & 13637 & 6819 & 1440 & 3860 & 13 & $2^{-12}$ \\
+18 & $306/19$ & $1/16$ & $1/96$ & $1/64$ & $1/128$ & $9/512$ & 13959 & 6980 & 1522 & 3953 & 15 & $2^{-14}$ \\
+19 & $171/10$ & $1/16$ & $1/96$ & $1/64$ & $1/128$ & $9/512$ & 13999 & 7000 & 1576 & 3914 & 15 & $2^{-14}$ \\
+20 & $380/21$ & $1/16$ & $1/96$ & $1/64$ & $1/128$ & $9/512$ & 14433 & 7217 & 1627 & 4038 & 15 & $2^{-14}$ \\
+\bottomrule
+\end{tabular}
+\caption{The runs for Theorem~\ref{thm:B} (precision 80 bits). The range of $\beta$ is $[d-2, \bc(d)]$. ``Boxes'' is the number of boxes of the bulk search, and ``leaves'' is the number of closed boxes; (iv) and (v) are the numbers of leaves with these rules; ``bis.'' is the largest number of bisections of one coordinate; ``unit'' is the unit of the integer form in the audit. For each $d$ the number of boxes is two times the number of leaves minus one, as for a search that only bisects.}
+\label{tab:B}
+\end{table}
+
+\paragraph{Controls.}
+The run for $d = 3, \dots, 8$ had controls, that is, wrong inputs that the verifier must not certify.
+These are the results.
+\begin{itemize}
+\item Without the regions of Steps T and E, the bulk search for the true family and $d = 3$ does not finish (status ``undecided'' after 4341 boxes).
+\item Three false inputs for $d = 3$ ($\kappa = 1$ in place of $6/7$; $k_1 = -7$ in place of $-54/7$; the kernel $K = -1$ with $\kappa = 0$ at $\beta = 5/4$) are not certified: Step~0 fails. For each of them a separate computation gives a rational point of $\EL$ with a certified value $P > 0$.
+\item The bulk search alone finds a point with a certified value $P > 0$ for the false weight $\kappa = 1$, and for the true family on a range of $\beta$ above $\bc(3)$.
+\item For the true family and $d = 3$, $P(\sT) > 0$ is certified at $\beta = 3/2 + 1/50$, and the verifier refuses a range of $\beta$ that is not below $\bc$.
+\item For the plain form with three kernels, $d = 3$ and $\beta = 11/10$, the value $P(\mathsf{O}) = 0.6 > 0$ is certified (Proposition~\ref{prop:plain}).
+\item For $d = 3, 5, 8, 12, 20$, 1500 sample values for each $d$ are inside their ball enclosures, and the derivatives that are coded by hand agree with automatic differentiation and with central differences.
+\item The Hessian test on a box at $\sT$ with the radius $1/2$ fails, as it must.
+\item The audit rejects each of four damaged lists of leaves (one leaf removed; one leaf two times; one leaf made smaller; the rule of one leaf changed).
+\end{itemize}
+Limits of the controls: most of them run for $d = 3$ only, and no control tests Step~E or Step~V with a region that is too large.
+
+\subsection{The consequences}\label{sec:C}
+
+\begin{theorem}[computer-assisted]\label{thm:Cfull}
+Let $d$ be one of $3, 4, \dots, 20$, let $N \ge 2$ and $w \in \R^N_{>0}$.
+\begin{enumerate}
+\item For $0 \le \beta < \bc(d)$, each equilibrium of \eqref{eq:SAw} and \eqref{eq:USAw} on $\Sph^{d-1}$ that is not collapsed is linearly unstable.
+\item For $0 \le \beta < \bc(d)$, almost every initial condition of \textup{(SA)} and of \textup{(USA)} on $(\Sph^{d-1})^n$ collapses.
+\item For $\beta = \bc(d)$, each equilibrium that is not collapsed is linearly unstable, with one exception: the regular simplex with $d+1$ clusters of equal weight. Here a cluster is one of the different points of the configuration, and its weight is the sum of the weights $w_i$ of the indices at that point.
+\item For $\beta = \bc(d)$ and a number $n$ of tokens that is not a multiple of $d+1$, almost every initial condition collapses.
+\end{enumerate}
+\end{theorem}
+
+The points $x_1, \dots, x_N$ of the theorem can be equal.
+No formula of Sections~\ref{sec:prelim} to~\ref{sec:three} needs different points.
+Theorem~\ref{thm:C} is the case $N = n$, $w_i = 1$.
+
+\begin{proof}
+For $\beta \le d-2$, parts (a) and (b) are Theorems~\ref{thm:Aexact} and~\ref{thm:A}.
+Let $d - 2 \le \beta \le \bc(d)$.
+Let $X$ be an equilibrium that is not collapsed, and let $x_i \ne x_j$ be two of its points.
+By Proposition~\ref{prop:cert} and Theorem~\ref{thm:B}, $6 \tr(\QQ A)$ is a sum of terms that are not positive, with $A = W_0 I + \kappa_d \sum_k w_k x_k x_k^\top$.
+The triple of the indices $(i, i, j)$ is the point $(1, t_{ij}, t_{ij})$ with $t_{ij} < 1$.
+By Theorem~\ref{thm:B}, $P_d < 0$ at this point, unless $\beta = \bc(d)$ and $t_{ij} = t_0$.
+
+\emph{Part (a).}
+For $\beta < \bc(d)$ we get $\tr(\QQ A) < 0$.
+Lemma~\ref{lem:wtrace} gives the instability.
+
+\emph{Part (b)} follows from part (a) and Proposition~\ref{prop:collapse}.
+
+\emph{Part (c).}
+Let $\beta = \bc(d)$ and $\tr(\QQ A) = 0$.
+Then $t_{ij} = t_0 = -1/d$ for each pair of different points.
+Let $y_1, \dots, y_r$ be the different points of $X$, and let $m_a$ be the sum of the weights $w_i$ of the indices $i$ with $x_i = y_a$.
+The equilibrium condition~\eqref{eq:EQ} for an index $i$ with $x_i = y_a$ is $\sum_b m_b\, h(\ip{y_a}{y_b})\,(y_b - \ip{y_a}{y_b}\, y_a) = 0$.
+Thus the points $y$ with the weights $m$ are an equilibrium with $r \ge 2$ different points, and $\ip{y_a}{y_b} = -1/d$ for $a \ne b$.
+(This step is necessary. For $d = 3$, five indices on the four points of the simplex with the weights $1, 1, 1, 1/2, 1/2$ give $N = 5$.)
+The Gram matrix of $y$ has the eigenvalue $1 + 1/d$ ($r - 1$ times) and the eigenvalue $1 + 1/d - r/d$ (one time).
+A Gram matrix is positive semidefinite.
+Thus $r \le d + 1$.
+For $r \le d$ the Gram matrix is positive definite, and the points $y_a$ are linearly independent.
+This contradicts Lemma~\ref{lem:nu} for the equilibrium $(y, m)$: $\sum_a \nu_a y_a = 0$ with each $\nu_a > 0$.
+Thus $r = d + 1$, and $y$ is the regular simplex.
+The only linear relation of the simplex points is $\sum_b y_b = 0$, because the kernel of the Gram matrix is the line of the constant vectors.
+The equilibrium condition says that $\sum_{b \ne a} m_b\, y_b$ is a multiple of $y_a$.
+Thus the weights $m_b$, $b \ne a$, are equal, for each $a$.
+Because $d + 1 \ge 4$, all the weights $m_b$ are equal.
+
+\emph{Part (d).}
+For tokens ($w_i = 1$) the weight of a cluster is its number of tokens.
+The exception of part (c) needs clusters of equal size.
+Then $n$ is a multiple of $d+1$.
+For another $n$, each equilibrium that is not collapsed is linearly unstable, and Proposition~\ref{prop:collapse} applies.
+\end{proof}
+
+\begin{remark}\label{rem:C}
+\begin{enumerate}
+\item \emph{Sharpness.} For $\beta > \bc(d)$ and $n$ a multiple of $d+1$, the regular simplex with equal clusters is asymptotically stable~\cite[Theorem~2.2]{Men26}. Thus the initial conditions that do not collapse contain an open set, and $\bc(d)$ is the exact threshold for these $n$.
+\item \emph{The end point.} For $\beta = \bc(d)$ and $n$ a multiple of $d+1$, the simplex is a degenerate equilibrium. The set of the initial conditions that converge to it is not known. This case is open for $d \ge 3$. For $d = 2$ it is Theorem~\ref{thm:triangle}.
+\item \emph{What the theorem does not say.} It does not prove $\Str < 0$ for $d-2 < \beta < \bc(d)$. It proves $\tr(\QQ A) < 0$, which is sufficient for the instability.
+\item \emph{Open Problem~1 of~\cite{Men26}.} The problem is for $\bmin(d) < \beta < \bc(d)$. It asks if an equilibrium of one class (the weighted centre of mass is not $0$, at least $d+2$ clusters, and a positive largest eigenvalue of the matrix $\Omega_{\mathrm{sph}}$ of~\cite{Men26}) can be linearly stable or can have $\Str \ge 0$. This paper answers a wider form, for each equilibrium that is not collapsed. Theorem~\ref{thm:Aexact} answers the two parts for $\beta \le d-2$. Theorem~\ref{thm:Cfull} answers the stability part for $d = 3, \dots, 20$ and $\beta < \bc(d)$. The part on $\Str$ is open for $d - 2 < \beta < \bc(d)$.
+\end{enumerate}
+\end{remark}
+
+\subsection{Larger dimensions and numerical observations}\label{sec:numsphere}
+
+\begin{conjecture}\label{conj:alld}
+Theorem~\ref{thm:B} is true for each $d \ge 3$ with the same family $(\kappa_d, K_d)$.
+\end{conjecture}
+
+If the conjecture is true, then Theorem~\ref{thm:Cfull} is true for each $d \ge 3$, with the same proof.
+We did not find a proof by hand of Theorem~\ref{thm:B}.
+
+The items that follow are numerical observations. They are not proofs.
+\begin{itemize}
+\item \emph{The inequality for larger $d$.} For $d = 35, 50, 100, 200$ and four values of $\beta$ ($d-2$, the middle of the window, $\bc - 0.001$ and $\bc$), a local optimizer from 400 start points for each pair $(d, \beta)$ computed the maximum of $P_d/(\phi(a) + \phi(b) + \phi(c))$ over $\EL$. The maximum is negative for each $\beta < \bc$ of the run. At $\bc$ it is $0$ up to rounding (at most $4.31 \cdot 10^{-14}$). This is the full evidence for $d \ge 21$: four values of $d$.
+\item \emph{Equilibria in the window.} Newton's method from random starts, with random weights and $d-2 < \beta < \bc(d)$, found 66 equilibria for $d = 3$, 67 for $d = 4$ and 24 for $d = 5$ (4 to 10 clusters). Each of them has $\tr(\QQ A) < 0$, as Theorem~\ref{thm:Cfull} says. Each of them also has $\Str < 0$. The samples are small, and the search did not use extreme ratios of weights.
+\end{itemize}
+
+\section{The circle}\label{sec:circle}
+
+\subsection{The setting and the convention}\label{sec:circle-setting}
+
+On the circle we write $x_i = (\cos\theta_i, \sin\theta_i)$ and
+\[
+f(\theta) = \sin\theta\; e^{-\beta\cos\theta}, \qquad
+f'(\theta) = e^{-\beta\cos\theta}\,(\cos\theta + \beta \sin^2\theta), \qquad
+g(\theta) = f'(\theta)\,(1 - \cos\theta) .
+\]
+The weighted model~\eqref{eq:USAw} is
+\begin{equation}\label{eq:circlew}
+\dot\theta_i = -\frac{1}{W_0} \sum_{j} w_j\, f(\theta_i - \theta_j),
+\end{equation}
+and for $w_i = 1$ it is the model~\eqref{eq:circle}.
+In this section $\beta$ is a real number, and it can be negative.
+A tangent vector is a list of real numbers $v = (v_1, \dots, v_N)$, and
+\begin{equation}\label{eq:Qcircle}
+Q_X(v) = \frac12 \sum_{i,j} w_i w_j\, f'(\theta_i - \theta_j)\,(v_i - v_j)^2, \qquad
+\Str = Q_X(\sin\theta) + Q_X(\cos\theta) = \sum_{i,j} w_i w_j\, g(\theta_i - \theta_j) .
+\end{equation}
+Here $\sin\theta$ is the tangent vector with $v_i = \sin\theta_i$; up to the sign, $\sin\theta$ and $\cos\theta$ are the two translation directions.
+The second formula follows from $(\sin p - \sin q)^2 + (\cos p - \cos q)^2 = 2\,(1 - \cos(p - q))$.
+It agrees with Lemma~\ref{lem:trace}, because $g(\theta) = h(\cos\theta)\, F_2(\cos\theta)$.
+By Lemma~\ref{lem:gradient}(c), an equilibrium is linearly unstable exactly if $Q_X(v) < 0$ for a tangent vector $v$.
+
+\paragraph{Convention.}
+The sources for the circle~\cite{PRY25,Dun26} write the weight as $e^{\beta'\cos(\theta_i - \theta_j)}$.
+Thus $\beta' = -\beta$.
+Their threshold $\beta' = -2/3$ is $\beta = 2/3$ here, and their range $\beta' > -2/3$ is $\beta < 2/3$.
+We use $\beta$ in all statements.
+The function $f$ is the same in the two conventions.
+
+\subsection{The certificates of Dunkley}\label{sec:dunkley}
+
+This subsection describes the work of Dunkley~\cite{Dun26}.
+The repository is of 6 December 2026; we used the commit \texttt{cfbe87d}.\footnote{Full commit identifier: \texttt{cfbe87dba9d58a4f1f4459661b4b0d5d80962c56}.}
+It is not peer reviewed.
+
+\paragraph{The kernel and the identity.}
+Let $\Kc(\theta) = k_1 \sin\theta + k_2 \sin 2\theta + k_3 \sin 3\theta$ with rational numbers $k_m$.
+For real numbers $p_1, p_2, p_3$ the \emph{three-point kernel} is
+\[
+P_{\Kc}(p_1, p_2, p_3) = \sum_{(i,j,k)} \bigl[\, g(p_i - p_j) + \Kc(p_i - p_k)\, f(p_i - p_j) \,\bigr],
+\]
+where the sum is over the six orderings $(i,j,k)$ of $(1,2,3)$.
+
+\begin{lemma}[identity; \cite{Dun26}]\label{lem:circ-id}
+At an equilibrium of~\eqref{eq:circlew}, for each function $\Kc$,
+\[
+\sum_{i,j,k} w_i w_j w_k\, P_{\Kc}(\theta_i, \theta_j, \theta_k) = 6\, W_0\, \Str .
+\]
+\end{lemma}
+
+\begin{proof}
+The product $w_i w_j w_k$ is symmetric.
+After a change of the names of the indices, each of the six orderings gives the same sum
+$\sum_{i,j,k} w_i w_j w_k\, [\, g(\theta_i - \theta_j) + \Kc(\theta_i - \theta_k)\, f(\theta_i - \theta_j) \,]$.
+Its first part is $W_0\, \Str$.
+Its second part is $\sum_i w_i \bigl( \sum_k w_k \Kc(\theta_i - \theta_k) \bigr) \bigl( \sum_j w_j f(\theta_i - \theta_j) \bigr)$.
+This is $0$, because the last factor is $0$ at an equilibrium.
+\end{proof}
+
+\paragraph{The gap function.}
+For $a + b + c = 2\pi$ let
+\[
+\widehat S(a, b, c) = 2\,\bigl(g(a) + g(b) + g(c)\bigr) - \Kc(a)\bigl(f(b) + f(c)\bigr) - \Kc(b)\bigl(f(a) + f(c)\bigr) - \Kc(c)\bigl(f(a) + f(b)\bigr) .
+\]
+The numbers $a, b, c$ are the three gaps between three points on the circle.
+The function $\widehat S$ is symmetric.
+Let
+\[
+\cF = \{(a, b, c) : 0 \le a \le b \le c,\ a + b + c = 2\pi\},
+\]
+and let $\ts = 2\pi/3$.
+Three points of $\cF$ have names:
+\[
+\widehat{\sV} = (0, 0, 2\pi), \qquad \widehat{\sE} = (0, \ts, 2\ts), \qquad \widehat{\sT} = (\ts, \ts, \ts) .
+\]
+At $\widehat{\sV}$ the three points are equal on the circle.
+At $\widehat{\sT}$ they are the corners of an equal triangle.
+At $\widehat{\sE}$ two points are equal and the third point is at the distance $\ts$.
+
+\begin{lemma}[reduction to the gaps]\label{lem:circ-gap}
+Let $\Kc$ be an odd function with the period $2\pi$.
+\begin{enumerate}
+\item For real $a, b$ and $c = 2\pi - a - b$: $P_{\Kc}(0, a, a + b) = \widehat S(a, b, c)$.
+\item For all real $p_1, p_2, p_3$ there is a point $(a', b', c')$ of $\cF$ with $P_{\Kc}(p_1, p_2, p_3) = \widehat S(a', b', c')$. If this point is $\widehat{\sV}$, then $p_1, p_2, p_3$ are equal modulo $2\pi$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Put $p_1 = 0$, $p_2 = a$, $p_3 = a + b$.
+Modulo $2\pi$, $p_1 - p_3 = c$.
+The functions $f$ and $\Kc$ are odd, $g$ is even, and all have the period $2\pi$.
+The six terms are $g(a) - \Kc(c) f(a)$, $g(c) - \Kc(a) f(c)$, $g(a) - \Kc(b) f(a)$, $g(b) - \Kc(a) f(b)$, $g(c) - \Kc(b) f(c)$ and $g(b) - \Kc(c) f(b)$.
+Their sum is $\widehat S(a,b,c)$.
+
+(b) $P_{\Kc}$ does not change in three operations: a permutation of the three points, a common translation, and the addition of $2\pi$ to one point.
+Move each point into $[0, 2\pi)$, sort the points, $y_1 \le y_2 \le y_3$, and move $y_1$ to $0$.
+Then $P_{\Kc} = P_{\Kc}(0, a, a+b)$ with $a = y_2 - y_1 \ge 0$ and $b = y_3 - y_2 \ge 0$.
+The third gap $c = 2\pi - a - b$ is positive, because $y_3 - y_1 < 2\pi$.
+Use (a) and sort the three gaps.
+If the result is $\widehat{\sV}$, two gaps are $0$.
+The gap $c$ is positive.
+Thus $a = b = 0$.
+\end{proof}
+
+\begin{proposition}[certificate principle on the circle; \cite{Dun26}]\label{prop:circ-cert}
+Let $\beta$ be a real number and let $\Kc$ be an odd trigonometric polynomial.
+Assume that $\widehat S < 0$ at each point of $\cF$ other than $\widehat{\sV}$.
+Then:
+\begin{enumerate}
+\item $P_{\Kc}(p, q, r) \le 0$ for all real $p, q, r$;
+\item if $P_{\Kc}(p, q, r) = 0$, then $p, q, r$ are equal modulo $2\pi$;
+\item at each equilibrium of~\eqref{eq:circlew} with positive weights that is not collapsed, $\Str < 0$. Thus $Q_X(\sin\theta) < 0$ or $Q_X(\cos\theta) < 0$, and the equilibrium is linearly unstable.
+\end{enumerate}
+Part (c) is true for each number $N \ge 2$ of clusters. The kernel does not depend on $N$ or on the weights.
+\end{proposition}
+
+\begin{proof}
+$\widehat S(\widehat{\sV}) = 0$, because $g$, $f$ and $\Kc$ are $0$ at $0$ and at $2\pi$.
+Thus (a) and (b) follow from Lemma~\ref{lem:circ-gap}.
+For (c), let $\cos(\theta_i - \theta_j) < 1$ for one pair $(i,j)$.
+By (a), each term of the triple sum of Lemma~\ref{lem:circ-id} is not positive.
+By (b), the term of the indices $(i, j, j)$ is negative.
+Thus $6 W_0 \Str < 0$.
+The rest follows from~\eqref{eq:Qcircle}.
+\end{proof}
+
+\begin{remark}[the link to Section~\ref{sec:three}]\label{rem:bridge}
+For $d = 2$ and $x_i = (\cos\theta_i, \sin\theta_i)$ we have $t_{jk} - t_{ij} t_{ik} = \sin(\theta_i - \theta_j)\sin(\theta_i - \theta_k)$.
+Thus, for a kernel $K$ on $[-1,1]$ and $\kappa = 0$, the function $P$ of Section~\ref{sec:three} at the triple of three points of the circle is $P_{\Kc}$ with $\Kc(\theta) = K(\cos\theta)\sin\theta$.
+Each kernel $k_1 \sin\theta + k_2 \sin 2\theta + k_3 \sin 3\theta$ has this form, with $K(t) = k_1 - k_3 + 2 k_2\, t + 4 k_3\, t^2$.
+Thus the identity of Lemma~\ref{lem:circ-id} is the identity of Proposition~\ref{prop:cert} for $d = 2$ and $\kappa = 0$.
+The inequality is necessary only on the triples of the circle, not on $\EL$.
+On the circle, three orthonormal vectors do not exist, and the point $\mathsf{O} = (0,0,0)$ of $\EL$ is not a triple.
+For $d = 2$ and $\kappa = 0$, $P(\mathsf{O}) = 6\beta$.
+Thus, for $\beta > 0$, no kernel has $P \le 0$ on all of $\EL$, and the limit of Proposition~\ref{prop:plain} does not apply to the triples of the circle.
+\end{remark}
+
+\paragraph{What the repository contains.}
+The paper in the repository~\cite{Dun26} has the identity of Lemma~\ref{lem:circ-id}, the certificate principle (with a margin, and in the strict form of Proposition~\ref{prop:circ-cert}), the reduction to the gaps, and the 11 kernels of Table~\ref{tab:circle}.
+It also has a theorem for three clusters.
+It has the scheme of the verification of the inequality $\widehat S < 0$.
+Away from the threshold, the scheme is: the Hessian of $\widehat S$ on a square at $\widehat{\sV}$ with the formula of Taylor, and the mean value form on boxes that cover the other part of $\cF$.
+At the threshold it has three steps for the kernel of row~1: the Hessian of $\widehat S$ is negative definite on boxes at $\widehat{\sT}$ and at $\widehat{\sE}$ at the end point; the derivative of $\widehat S$ in $\beta$ has one sign on these boxes; and the two checks above are made on the closed range.
+It has the identity $\widehat S(\widehat{\sT}) + 3 \widehat S(\widehat{\sE}) = 27 f'(\ts)$ (Fact~8 below), the two conditions $\Kc(\ts) = 0$ and $\Kc'(\ts) = 5$ for a kernel at the threshold, and the values of the derivative of $\widehat S$ in $\beta$ at $\widehat{\sT}$ and at $\widehat{\sE}$.
+Its proposition on sharp certificates gives the bound $-2 f'(\ts)$ for the margin of each kernel; this bound is negative for $\beta > 2/3$, and thus no kernel is a certificate there.
+The identity, the principle, the gap formula of Lemma~\ref{lem:circ-gap}(a) and the theorem for three clusters are formalized in Lean~4 there.
+The inequality $\widehat S < 0$, the reduction modulo $2\pi$ of Lemma~\ref{lem:circ-gap}(b) and the link to the dynamics are not in Lean.
+Two verifiers in the repository check the inequality $\widehat S < 0$ for the 11 rows with interval methods in double precision arithmetic.
+The paper states the result on almost global collapse for $\beta < 2/3$ as a corollary with the condition ``Assume the enclosures and exact-domain coverage [\dots] are valid''.
+The same corollary says that the threshold is exactly $2/3$ (in our convention) for the $n$ that 3 divides.
+The file \texttt{REVIEW.md} of the repository names the condition as the one blocker.
+The paper says: ``The endpoint $\beta = -2/3$ itself is undecided'' (in its convention) and ``We have not treated the normalized dynamics''.
+
+\subsection{A certified verification of the 11 certificates}\label{sec:circ-verify}
+
+\begin{theorem}[computer-assisted]\label{thm:circ-cert}
+Let $(\Kc, I)$ be a row of Table~\ref{tab:circle}.
+For each $\beta \in I$ and each point of $\cF$ other than $\widehat{\sV}$, $\widehat S < 0$.
+The union of the 11 ranges is $[-4, 2/3)$.
+In addition, for the kernel $\Kc_0$ of row~1 and $\beta = 2/3$: $\widehat S \le 0$ on $\cF$, and $\widehat S = 0$ on $\cF$ only at $\widehat{\sV}$, $\widehat{\sT}$ and $\widehat{\sE}$.
+\end{theorem}
+
+The 11 kernels and the ranges are data of~\cite{Dun26}.
+The program \prog{fable\_circle\_certified.py} has a copy of them.
+Its subcommand \prog{compare} shows that the copy is equal to the file \texttt{certificates/certificates.json} of the repository.\footnote{sha256 of that file: \texttt{6d63235d136f2581b7eb0cbfcf33c57354789258ced662dcf63469b31455e442}.}
+The proposition of~\cite{Dun26} has the open range.
+The statement at $\beta = 2/3$ is a step of the verification there, in floating-point arithmetic; it is not in the proposition.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rllcrrcrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{engine \prog{formula}} & \multicolumn{3}{c}{engine \prog{definition}} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Row & range $I$ of $\beta$ & $(k_1, k_2, k_3)$ & $r_V$ & tests & leaves & $r_V$ & tests & leaves \\
+\midrule
+1 & $[63/100,\ 2/3)$ & $(-26,\,-26,\,17)/18$ & $1/12$ & 1846 & 1285 & $1/24$ & 2570 & 1819 \\
+2 & $[43/100,\ 63/100]$ & $(-203,\,-198,\,0)/100$ & $1/12$ & 2415 & 1569 & $1/12$ & 3296 & 2148 \\
+3 & $[-7/100,\ 43/100]$ & $(-97,\,-70,\,0)/100$ & $1/12$ & 1282 & 819 & $1/12$ & 1709 & 1093 \\
+4 & $[-57/100,\ -7/100]$ & $(-101,\,-24,\,0)/100$ & $1/24$ & 945 & 604 & $1/24$ & 1331 & 872 \\
+5 & $[-107/100,\ -57/100]$ & $(-122,\,-14,\,0)/100$ & $1/24$ & 920 & 590 & $1/24$ & 1332 & 858 \\
+6 & $[-157/100,\ -107/100]$ & $(-86,\,-32,\,0)/100$ & $1/24$ & 977 & 639 & $1/24$ & 1465 & 988 \\
+7 & $[-207/100,\ -157/100]$ & $(-66,\,-42,\,0)/100$ & $1/24$ & 1139 & 774 & $1/24$ & 1633 & 1106 \\
+8 & $[-257/100,\ -207/100]$ & $(-51,\,-50,\,0)/100$ & $1/24$ & 1431 & 955 & $1/48$ & 2389 & 1585 \\
+9 & $[-307/100,\ -257/100]$ & $(-24,\,-63,\,0)/100$ & $1/24$ & 2369 & 1612 & $1/48$ & 3665 & 2456 \\
+10 & $[-357/100,\ -307/100]$ & $(-6,\,-58,\,-9)/100$ & $1/48$ & 4562 & 2999 & $1/48$ & 6199 & 4061 \\
+11 & $[-4,\ -357/100]$ & $(12,\,-59,\,-15)/100$ & $1/48$ & 7142 & 4665 & $1/48$ & 9757 & 6417 \\
+\midrule
+Sum &  &  &  & 25028 & 16511 &  & 35346 & 23403 \\
+\bottomrule
+\end{tabular}
+\caption{The 11 certificates of~\cite{Dun26}, in the convention of this paper ($\beta = -\beta'$), and the certified runs (Arb, precision 96 bits). $r_V$ is the half side of the square at $\widehat{\sV}$ in units of $\pi$. ``Tests'' is the number of box tests of type (N). ``Leaves'' is the number of negative leaves, that is, the number of certified inequalities of type (N). Each row is certified by each of the two engines.}
+\label{tab:circle}
+\end{table}
+
+\paragraph{The credit for the method.}
+The scheme of the verification is that of~\cite{Dun26}: the square at $\widehat{\sV}$, the mean value form, and at the threshold the tests (H) and (D) at $\widehat{\sT}$ and at $\widehat{\sE}$ (the tests are defined below).
+Facts 1, 2, 4, 5, 7 and 8 below are in~\cite{Dun26}.
+For Fact~6, \cite{Dun26} has the relation between the two derivatives and the condition $\Kc'(\ts) = 5$.
+Our part is the certified arithmetic, the exact domain and the audit of the cover.
+
+\paragraph{Exact facts.}
+We consider $\widehat S$ as a function of $(a,b)$, with $c = 2\pi - a - b$.
+Let $\Kc$ be an odd trigonometric polynomial.
+Then
+\begin{multline*}
+\partial_a \widehat S = 2\bigl(g'(a) - g'(c)\bigr) - \Kc'(a)\bigl(f(b) + f(c)\bigr) + \Kc(a)\, f'(c) - \Kc(b)\bigl(f'(a) - f'(c)\bigr) \\
++ \Kc'(c)\bigl(f(a) + f(b)\bigr) - \Kc(c)\, f'(a),
+\end{multline*}
+and $\partial_b \widehat S$ is the same formula with $a$ and $b$ exchanged.
+Each fact has a short reason by hand, and each was checked with a computer algebra system (sympy).
+\begin{itemize}
+\item[] \emph{Fact 1.} $\widehat S(\widehat{\sV}) = 0$ and $\nabla \widehat S(\widehat{\sV}) = 0$, for each $\Kc$ and each $\beta$. Reason: $g$, $g'$, $f$ and $\Kc$ are $0$ at $0$ and at $2\pi$.
+\item[] \emph{Fact 2.} $\nabla \widehat S(\widehat{\sT}) = 0$, for each $\Kc$ and each $\beta$. Reason: for $a = b = c$ the terms of the formula for $\partial_a \widehat S$ cancel in pairs.
+\item[] \emph{Facts 3 and 4.} $\widehat S(\widehat{\sT}) = 6 g(\ts) - 6 \Kc(\ts) f(\ts)$ and $\widehat S(\widehat{\sE}) = 4 g(\ts) + 2 \Kc(\ts) f(\ts)$. Reason: the definition of $\widehat S$, with $g(2\ts) = g(\ts)$, $f(2\ts) = -f(\ts)$ and $\Kc(2\ts) = -\Kc(\ts)$.
+\item[] \emph{Fact 5.} $f'(\ts) = (3\beta - 2)\, e^{\beta/2}/4$. Thus $f'(\ts) = 0$ and $g(\ts) = 0$ exactly for $\beta = 2/3$. Reason: $\cos\ts = -1/2$ and $\sin^2\ts = 3/4$.
+\item[] \emph{Fact 6.} For $\beta = 2/3$ and $\Kc(\ts) = 0$: $\partial_a \widehat S(\widehat{\sE}) = \sin(\ts)\, e^{1/3}\,(\Kc'(\ts) - 5)$ and $\partial_b \widehat S(\widehat{\sE}) = 2\, \partial_a \widehat S(\widehat{\sE})$. Reason: the formula gives $\partial_a \widehat S(\widehat{\sE}) = 2 g'(\ts) + \Kc'(\ts) f(\ts)$; for $\beta = 2/3$, $g'(\ts) = \tfrac32 f''(\ts) = -\tfrac52 \sin(\ts)\, e^{1/3}$ and $f(\ts) = \sin(\ts)\, e^{1/3}$. The relation $\partial_b \widehat S(0, b) = 2\, \partial_a \widehat S(0, b)$ is true for each $b$, each $\Kc$ and each $\beta$~\cite{Dun26}.
+\item[] \emph{Fact 7.} For the kernel $\Kc_0$ of row~1: $\Kc_0(\ts) = 0$ and $\Kc_0'(\ts) = 5$. Reason: $\Kc(\ts) = \tfrac{\sqrt3}{2}(k_1 - k_2)$ and $\Kc'(\ts) = 3 k_3 - \tfrac12 k_1 - k_2$, with $(k_1, k_2, k_3) = (-26, -26, 17)/18$.
+\item[] \emph{Fact 8.} $\widehat S(\widehat{\sT}) + 3 \widehat S(\widehat{\sE}) = 27 f'(\ts) = \tfrac{81}{4}\, e^{\beta/2}\,(\beta - 2/3)$, for each $\Kc$. Reason: by Facts 3 and 4 the sum is $18\, g(\ts)$, and $g(\ts) = \tfrac32 f'(\ts)$. Thus no kernel has $\widehat S \le 0$ at $\widehat{\sT}$ and at $\widehat{\sE}$ if $\beta > 2/3$. This is the identity of~\cite{Dun26}; it is the case $d = 2$ of Proposition~\ref{prop:above}.
+\end{itemize}
+Consequence: for $\beta = 2/3$ and $\Kc = \Kc_0$, $\widehat S$ and $\nabla \widehat S$ are $0$ at $\widehat{\sT}$ and at $\widehat{\sE}$.
+
+The subcommand \prog{symbolic} of the program checks Facts 1 to 4 and Fact~8 for general coefficients $(k_1, k_2, k_3)$.
+It checks Fact~7, and the consequence above for $\Kc_0$.
+It also checks the formula for $\partial_a \widehat S$, the formula of Fact~5 and the relation of~\cite{Dun26} in Fact~6.
+Fact~6 as a statement for a general kernel is not in the command \prog{symbolic}.
+Two separate computations with sympy confirmed it: one of the instance that wrote the program, and one of the referee.
+
+\paragraph{What the program computes.}
+The coordinates are $a = \pi u$, $b = \pi v$.
+Then $\cF$ is the triangle $\{0 \le u \le v,\ u + 2v \le 2\}$ with rational corners, and the root rectangle $[0, 2/3] \times [0, 1]$ contains it.
+All boxes have exact rational corners.
+The number $\pi$ occurs only as an Arb ball.
+For a box in $(u, v, \beta)$, an \emph{engine} returns balls that contain $\widehat S$, its first derivatives in $a$, $b$ and $\beta$, and its three second derivatives in $(a,b)$, at each point of the box.
+There are two engines.
+The engine \prog{formula} uses the gap function and formulas for the derivatives that were derived by hand.
+The engine \prog{definition} uses the six terms of the definition of $P_{\Kc}$ at $(0, a, a+b)$ and automatic differentiation.
+The two engines share the Arb library, the helper functions for balls, the box logic, the audit and one formula: the closed form of $f'$ inside $g$.
+There are three tests on a box $B$; each is an inequality between balls.
+\begin{itemize}
+\item[(N)] $\widehat S < 0$ on $B$: the ball of $\widehat S$ on $B$ is negative, or the mean value form in the three variables $(a, b, \beta)$ is negative.
+\item[(H)] The Hessian of $\widehat S$ in $(a,b)$ is negative definite on $B$.
+\item[(D)] $\partial_\beta \widehat S > 0$ on $B$.
+\end{itemize}
+
+\paragraph{A regular row (rows 2 to 11).}
+Let the range be $[\beta_1, \beta_2]$.
+\begin{enumerate}
+\item[1.] \emph{The square at $\widehat{\sV}$.} Test (H) is true on $[0, r_V]^2 \times [\beta_1, \beta_2]$. With Fact~1 and the formula of Taylor on the segment from $\widehat{\sV}$ to $x$, $\widehat S(x) < 0$ for each $x \ne \widehat{\sV}$ of the square and each $\beta$ of the range.
+\item[2.] \emph{Leaves.} A depth-first search gives a list of leaves of three kinds. An \emph{outside leaf} has a cell that does not meet $\cF$. A \emph{special leaf} has a cell in the square at $\widehat{\sV}$. A \emph{negative leaf} has test (N) true on the cell times its piece of the range of $\beta$.
+\item[3.] \emph{The audit of the cover}, with exact integers and rational numbers. Each leaf is a cell times a piece of the range. No two leaves have a common interior point. Counted in atoms of the deepest level, the leaves have as many atoms as the root. Thus the leaves cover the root. The audit tests again that the cell of each outside leaf does not meet $\cF$ and that the cell of each special leaf is in the square. The audit does not use the order of the search.
+\end{enumerate}
+Let $x \in \cF$, $x \ne \widehat{\sV}$, and let $\beta$ be in the range.
+A leaf contains $(x, \beta)$.
+It is not an outside leaf.
+If it is a negative leaf, then $\widehat S < 0$.
+If it is a special leaf, then $\widehat S < 0$ by item~1.
+
+\paragraph{The threshold row (row 1).}
+The range is $[63/100, 2/3)$.
+The program does the work of a regular row on the closed range $[63/100, 2/3]$, with two more special boxes: a box $B_T$ that contains $\widehat{\sT}$ and a box $B_E$ that contains $\widehat{\sE}$ (half width $1/48$ in units of $\pi$).
+Before the search it checks: Fact~7 with exact rational numbers; test (H) on $B_T$ and on $B_E$ for $\beta = 2/3$; test (D) on $B_T \times [63/100, 2/3]$ and on $B_E \times [63/100, 2/3]$.
+By the consequence of Facts 2 to 7 and test (H), with the formula of Taylor: at $\beta = 2/3$, $\widehat S(x) < 0$ for each $x \ne \widehat{\sT}$ of $B_T$ and each $x \ne \widehat{\sE}$ of $B_E$.
+By test (D): for each $x$ of the two boxes and each $\beta \in [63/100, 2/3)$, $\widehat S(x; \beta) < \widehat S(x; 2/3) \le 0$.
+A negative leaf has $\widehat S < 0$ for each $\beta$ of its piece; the piece is closed and can contain $2/3$.
+This gives the statement for row~1 and the last sentence of Theorem~\ref{thm:circ-cert}.
+
+\paragraph{The union of the ranges.}
+The program checks with exact rational numbers that the 11 ranges are contiguous from $-4$ to $2/3$.
+Row~1 is open at $2/3$, and all other ends are closed.
+
+\paragraph{The runs.}
+Each of the two engines certifies each of the 11 rows (Table~\ref{tab:circle}), and the audit of the cover passes for each row.
+For the engine \prog{formula}, Theorem~\ref{thm:circ-cert} follows from 16511 inequalities of type (N), from the inequalities of types (H) and (D) on the parts of 13 special boxes, from the two exact relations of Fact~7 and from the exact audits.
+For the engine \prog{definition} the number of inequalities of type (N) is 23403.
+Runs of the engine \prog{formula} with 64 bits and with 192 bits certify the 11 rows with the same leaves as the run with 96 bits.
+The two engines give different covers; the enclosures of the engine \prog{definition} are wider.
+
+\paragraph{Controls and cross-checks.}
+A control is a wrong input that the verifier must not certify.
+Seven kernel controls were run: a wrong coefficient of $\Kc_0$; reversed signs; $\Kc_0$ on a range above the threshold $2/3$; a halved coefficient; a range that is moved or made longer (two controls); and the kernel of row~3 on the range of row~2.
+For each engine, the verifier refuses each of the seven.
+For each of the seven, a rational point of $\cF$ with a certified value $\widehat S > 0$ is known, from the verifier or from a separate search.
+Five controls damage the cover or a range (a removed leaf, a wrong kind of leaf, a leaf that is replaced by its parent cell, a wrong end of a range); the audit rejects each of them.
+In a cross-check, a third implementation (the six terms, differentiated by a computer algebra system, evaluated with 50 digits) gives values of $\widehat S$ and of its derivatives at random points and in random boxes; each of these values is inside the Arb ball of each engine.
+A further command (\prog{symbolic}) checks 24 identities with a computer algebra system.
+They include the derivative formulas of the engine \prog{formula} and Facts 1 to 5, 7 and 8; for Fact~6 see the paragraph on the exact facts.
+
+\paragraph{Findings on the verifiers of the repository.}
+We read the two verifiers of~\cite{Dun26} as text and did not run them.
+We found formal gaps of the size of about $10^{-15}$ in their treatment of rounding.
+Two examples: the widening of the argument of the sine is smaller than the possible rounding error for large arguments; and the grid ends at the floating-point numbers below $\pi$ and $2\pi/3$.
+No finding changes a result: Theorem~\ref{thm:circ-cert} confirms the final inequality of each of the 11 rows by other means.
+We also built the Lean files of the repository in an isolated environment with the pinned toolchain.
+The build passes, and its audit of the axioms passes for the 58 theorems.
+Two controls, one with a broken proof and one with a changed list of axioms, fail as they must.
+Limits: this was one build on one machine, and the files of the library Mathlib came from its official cache and were not compiled from source.
+The build does not show the 11 inequalities, the reduction modulo $2\pi$ or the link to the dynamics; they are not in Lean.
+
+\subsection{Collapse below the threshold}
+
+\begin{corollary}\label{cor:circ-unstable}
+Let $-4 \le \beta < 2/3$.
+Each equilibrium of~\eqref{eq:circlew} that is not collapsed has $\Str < 0$ and is linearly unstable.
+\end{corollary}
+
+This is Theorem~\ref{thm:circ-cert} with Proposition~\ref{prop:circ-cert}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:circle-below}]
+The energy is analytic on the torus.
+By the theorem of \L ojasiewicz~\cite{Loj84}, as it is used in~\cite[Section~2.1]{PRY25}, each trajectory of~\eqref{eq:circle} converges to one equilibrium.
+By~\cite[Lemma~2.2]{PRY25}, the set of the initial conditions whose trajectory converges to an equilibrium at which the Hessian of the energy has an eigenvalue of the unstable sign has measure zero.
+(For the descent energy $\mathcal{E}$ of this paper the unstable sign is the negative sign. \cite{PRY25} write the flow as an ascent, and there the unstable sign is the positive sign.)
+For $-4 \le \beta < 2/3$, Corollary~\ref{cor:circ-unstable} says that each equilibrium that is not collapsed is of this type.
+For $\beta < -4$ the statement is~\cite[Corollary~2.4]{PRY25}, which gives it for each $\beta \le 0.16$.
+\end{proof}
+
+With~\cite[Corollary~2.4]{PRY25}, rows 1 to 3 are sufficient for this proof, because their union is $[-7/100, 2/3)$.
+The two cited statements are general statements on gradient systems on a compact manifold; thus they apply for each real $\beta$.
+Their content is that of Lemma~\ref{lem:gradient}(d) and of Proposition~\ref{prop:collapse}(a).
+The statement of~\cite[Lemma~2.2]{PRY25} has no condition that the equilibria are isolated.
+This is necessary, because each equilibrium is on a circle of equilibria.
+
+\begin{remark}[the model (SA) on the circle]\label{rem:SAcircle}
+The normalized model on the circle is $\dot\theta_i = -Z_i^{-1} \sum_j f(\theta_i - \theta_j)$ with $Z_i = \sum_k e^{-\beta\cos(\theta_i - \theta_k)}$.
+It has the same equilibria as~\eqref{eq:circle}.
+Let $0 \le \beta < 2/3$.
+By Corollary~\ref{cor:circ-unstable}, each equilibrium that is not collapsed has $Q_X(v) < 0$ for a tangent vector $v$.
+By Lemma~\ref{lem:gradient}(c), it is linearly unstable for (SA) also.
+By Proposition~\ref{prop:collapse}, almost every initial condition of (SA) on the circle collapses.
+This is the route of the (SA) parts of Theorems~\ref{thm:A} and~\ref{thm:C}; Lemma~\ref{lem:gradient} and Proposition~\ref{prop:collapse} are stated for $d \ge 2$.
+Status: the statement follows from Corollary~\ref{cor:circ-unstable}, the cited Lemma~\ref{lem:gradient} and Proposition~\ref{prop:collapse}.
+This step had no separate referee pass.
+The paper~\cite{PRY25} also treats the normalized model: \cite[Corollary~2.5]{PRY25} gives the collapse for (SA) for $\beta \le 0.16$ in our convention, and \cite[Corollary~2.6]{PRY25} is for the two models.
+Thus the collapse for (SA) is true for each $\beta < 2/3$, and for $\beta > 2/3$ it is false if 3 divides $n$.
+The end point $\beta = 2/3$ is not proved for (SA) (Section~\ref{sec:open}).
+\end{remark}
+
+\subsection{The end point \texorpdfstring{$\beta = 2/3$}{beta = 2/3}}\label{sec:endpoint}
+
+\begin{proposition}[conditional on Theorem~\ref{thm:circ-cert}; the rest by hand]\label{prop:E}
+Let $\beta = 2/3$.
+\begin{enumerate}
+\item Each equilibrium of~\eqref{eq:circlew} that is not collapsed has $\Str \le 0$. Moreover, $\Str = 0$ only for three clusters of equal weight at the corners of an equal triangle.
+\item If $3$ does not divide $n$, the model~\eqref{eq:circle} has no such equilibrium. Then each equilibrium that is not collapsed is linearly unstable.
+\item If $3$ divides $n$, the equilibria with three clusters of $n/3$ tokens at the corners of an equal triangle have a positive semidefinite and degenerate Hessian of the energy: $Q_X(v) = \tfrac12\, e^{-2/3} \sum (v_i - v_j)^2$, where the sum is over the ordered pairs of tokens in the same cluster. The null space has the dimension $3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\Kc = \Kc_0$.
+By Theorem~\ref{thm:circ-cert} and Lemma~\ref{lem:circ-gap}, $P_{\Kc} \le 0$, and $P_{\Kc} = 0$ only if the sorted gaps are $\widehat{\sV}$, $\widehat{\sT}$ or $\widehat{\sE}$.
+Let the equilibrium be not collapsed.
+By Lemma~\ref{lem:circ-id}, $6 W_0 \Str \le 0$.
+Assume $\Str = 0$.
+Then each term of the triple sum is $0$.
+For a pair $(i,j)$ at the circular distance $\delta \in (0, \pi]$, the triple $(\theta_i, \theta_j, \theta_j)$ has the sorted gaps $(0, \delta, 2\pi - \delta)$.
+This point is not $\widehat{\sV}$ and not $\widehat{\sT}$.
+Thus it is $\widehat{\sE}$, and $\delta = \ts$.
+Thus each two different positions are at the distance $\ts$, and there are 2 or 3 different positions.
+With two positions, the force on a point of the first position is the weight of the second position times $f(\pm\ts) \ne 0$; this is not an equilibrium.
+With three positions $0, \ts, 2\ts$ and the weights $m_0, m_1, m_2$, the force at $0$ is a multiple of $(m_2 - m_1)\, f(\ts)$.
+Thus $m_1 = m_2$, and in the same way the three weights are equal.
+This is (a).
+For tokens the three weights are numbers of tokens, and equal weights need that 3 divides $n$.
+This is (b), with~\eqref{eq:Qcircle}.
+For (c): at $\beta = 2/3$, $f'(\pm\ts) = 0$ and $f'(0) = e^{-2/3}$; put these values into~\eqref{eq:Qcircle}.
+\end{proof}
+
+For the case (c) the cited theorems give no answer.
+The paper~\cite{Dun26} says that the end point is undecided.
+The next theorem decides it.
+A \emph{split} is an ordered triple $A = (A_0, A_1, A_2)$ of disjoint sets of $m = n/3$ tokens each.
+The \emph{triangle states} of the split $A$ are the states with $\theta_i = \omega + k\,\ts$ for $i \in A_k$, with a real number $\omega$.
+
+\begin{theorem}[proved by hand]\label{thm:triangle}
+Let $\beta = 2/3$ and $n = 3m$.
+For each split $A$, the set of the initial conditions of~\eqref{eq:circle} whose trajectory converges to a triangle state of $A$ has Lebesgue measure zero.
+More exactly, this set is in a countable union of images of locally Lipschitz maps from subsets of $\R^{n-1}$ into the torus.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:endpoint}.
+It uses no computation and no cited theorem of dynamical systems.
+It uses four standard facts only.
+The first is the existence and uniqueness for ordinary differential equations.
+The second is the differentiability of the flow map of an analytic vector field.
+The third is the contraction principle.
+The fourth is that a Lipschitz image of a subset of $\R^{n-1}$ has measure zero in dimension $n$.
+The main steps are these.
+On the manifold of the states with three clusters, the flow near the triangle is a planar system with quadratic leading terms.
+The solutions of this system that converge to the triangle are on three explicit segments (Lemma~\ref{lem:reduced}).
+Transverse to this manifold, the flow contracts with the rate $\lambda = e^{-2/3}/3$.
+Each solution of the full system that converges to a triangle state follows a solution of the planar system with an exponentially small error (Lemma~\ref{lem:phase}).
+The solutions that follow one planar solution are on a Lipschitz graph of dimension $n-3$ (Lemma~\ref{lem:samephase}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:endpoint}]
+Each trajectory converges to one equilibrium~\cite{Loj84}, \cite[Section~2.1]{PRY25}.
+Let $\beta = 2/3$.
+By Proposition~\ref{prop:E}(a), an equilibrium that is not collapsed and is not a triangle state has $\Str < 0$ and is linearly unstable.
+By~\cite[Lemma~2.2]{PRY25}, the set of the initial conditions whose trajectory converges to such an equilibrium has measure zero.
+If 3 does not divide $n$, there is no triangle state.
+If 3 divides $n$, the triangle states are the union of the circles of triangle states over the finite number of splits, and Theorem~\ref{thm:triangle} applies.
+Thus almost every initial condition collapses.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:threshold}]
+For $\beta < 2/3$ this is Theorem~\ref{thm:circle-below}.
+For $\beta = 2/3$ it is Theorem~\ref{thm:endpoint}.
+For $\beta > 2/3$ and $n$ divisible by 3, \cite[Corollary~2.6]{PRY25} says that global synchronization does not occur.
+Remark~\ref{rem:above23} gives a direct proof of this part.
+\end{proof}
+
+The parts $\beta < 2/3$ and $\beta > 2/3$ of Corollary~\ref{cor:threshold} are, in a conditional form, the corollary of~\cite{Dun26}: it says that the threshold for the $n$ that 3 divides is exactly $2/3$ (in our convention).
+Our addition is the certified computation for $\beta < 2/3$ and the end point $\beta = 2/3$.
+
+\begin{remark}[the side $\beta > 2/3$; proved by hand]\label{rem:above23}
+Let $\beta > 2/3$ and $n = 3m$.
+Then $f'(0) = e^{-\beta} > 0$ and $f'(\ts) = (3\beta - 2)\, e^{\beta/2}/4 > 0$.
+At a triangle state each difference $\theta_i - \theta_j$ is $0$ or $\pm\ts$ modulo $2\pi$.
+By~\eqref{eq:Qcircle}, $Q_X(v) > 0$ if the $v_i$ are not all equal.
+Write a state near the circle of the triangle states of a split as a triangle state plus a vector $v$ with $\sum_i v_i = 0$.
+The energy $\mathcal{E}$ does not depend on the angle $\omega$ of the triangle state.
+As a function of $v$, it has a critical point at $v = 0$ with a positive definite Hessian.
+Thus there are numbers $r > 0$ and $k_0 > 0$ such that $\mathcal{E} \ge \mathcal{E}_\triangle + k_0 |v|^2$ for $|v| \le r$, where $\mathcal{E}_\triangle$ is the energy of the triangle states, and such that no collapsed state has $|v| \le r$.
+Let $V$ be the set of the states with $|v| < r$ and $\mathcal{E} < \mathcal{E}_\triangle + k_0 r^2$.
+The set $V$ is open and contains the circle.
+The energy does not increase along a trajectory.
+Thus a trajectory that starts in $V$ cannot reach $|v| = r$.
+It stays in $V$, and it does not collapse.
+Thus the initial conditions that do not collapse contain an open set.
+\end{remark}
+
+\begin{remark}[the general statement is false]\label{rem:sin3}
+An equilibrium of an analytic gradient flow that is not a local minimum of the energy can attract a set of positive measure.
+Example: the energy $-\sin^3\theta$ on the circle, with the descent $\dot\theta = 3 \sin^2\theta \cos\theta$.
+The point $\theta = 0$ is an equilibrium and is not a local minimum.
+For $\theta \in (-\pi/2, 0)$, $\dot\theta > 0$, and a solution cannot pass the equilibrium $0$.
+Thus each start in $(-\pi/2, 0]$ converges to $0$.
+Theorem~\ref{thm:triangle} is thus a property of the special degenerate part of the triangle state: in the null space, without the rotation, the leading term of the energy is a cubic form of the type $\rho^3 \cos 3\varphi$, and only three directions go in.
+\end{remark}
+
+\paragraph{Numerical observations.}
+These are observations in double precision with a fixed step (Runge--Kutta of order 4). They are not proofs.
+At $\beta = 2/3$, each of 380000 random initial conditions ($n = 3, 6, 9, 12$) collapsed, and each of 22000 initial conditions near a triangle state left the triangle and collapsed.
+One of the 22000 runs ($n = 12$) was still near the triangle at the last planned time $t = 12800$; a longer run showed that it left and collapsed.
+At $\beta = 0.70$ and $n = 3$, 410 of 200000 random initial conditions converged to the triangle; for $n = 6$ the number was 12 of 100000.
+For $n = 9$ and $n = 12$ no random initial condition converged to a triangle at $\beta = 0.70$, where the triangle is stable. Thus, for these $n$, the random initial conditions give no test, and only the initial conditions near a triangle state are a test.
+Initial conditions with a mirror symmetry on one of the three segments of Lemma~\ref{lem:reduced} approach the triangle with $\rho(t)\, t \cdot 3\varkappa \to 1$, as the reduced system predicts ($3\varkappa = 0.411186\ldots$, Appendix~\ref{app:endpoint}).
+A sample of initial conditions cannot exclude a set of small positive measure.
+
+\paragraph{Status of Theorem~\ref{thm:endpoint} and of Corollary~\ref{cor:threshold}.}
+Theorem~\ref{thm:triangle} is by hand and does not depend on a computation.
+Theorem~\ref{thm:endpoint} is conditional: it needs Theorem~\ref{thm:circ-cert} at $\beta = 2/3$ (through Proposition~\ref{prop:E}) and the two cited statements of~\cite{PRY25}.
+Corollary~\ref{cor:threshold} needs, in addition, Theorem~\ref{thm:circ-cert} on the rows that cover $(0.16, 2/3)$, and~\cite{PRY25} for the other $\beta$.
+For a number $n$ that 3 does not divide, Theorem~\ref{thm:endpoint} is Proposition~\ref{prop:E}(b) with the cited statements, and the exact threshold is not known: the constant of~\cite[Corollary~2.6]{PRY25} depends on $\beta$.
+
+\section{Verification, limits and open questions}\label{sec:verification}
+
+\subsection{The status of each statement}
+
+Table~\ref{tab:status} gives the status of each statement.
+``By hand'' means: the proof is in this paper and uses no computation.
+``Computer-assisted'' means: the proof is an argument by hand together with a finite list of exact identities and of inequalities that a program checks with exact arithmetic and with ball arithmetic.
+``Cited'' means: a statement of the literature that this paper does not prove again.
+``Conditional'' means: the proof in this paper uses the statements that the table names, and these are computer-assisted or cited.
+``Not proved'' is the label of the conjecture.
+The statement numbers of~\cite{Men26} are those of its version of 21 December 2026.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}p{0.69\textwidth}@{}}
+\toprule
+Statement & Status \\
+\midrule
+Lemma~\ref{lem:gradient} & Cited: \cite[Lemma~2.1]{Men26}. Part (d) uses~\cite{Loj84}. \\
+Lemmas~\ref{lem:trace}, \ref{lem:nu} & By hand. They are also in~\cite{Men26}. \\
+Proposition~\ref{prop:collapse} & By hand, with one cited theorem: the centre-stable manifold theorem in Step~1 (cited through~\cite{CRMB26}; the book~\cite{Shu87} was not read). Step~4 uses Lemma~\ref{lem:gradient}(d). \\
+Lemma~\ref{lem:L1}, Theorems~\ref{thm:Aexact}, \ref{thm:A} & By hand. The collapse statement of Theorem~\ref{thm:A} uses Proposition~\ref{prop:collapse}. Numerical tests: subcommand \prog{check} of the sphere program. \\
+Lemma~\ref{lem:wtrace}, Propositions~\ref{prop:cert}, \ref{prop:plain}, \ref{prop:above}, Remark~\ref{rem:Kminus1} & By hand. The algebra is checked with sympy (subcommand \prog{symbolic}) and tested numerically at equilibria (subcommand \prog{check}). \\
+Theorem~\ref{thm:B} & Computer-assisted, $d = 3, \dots, 20$, one $d$ at a time. Exact arithmetic for Step~0; Arb ball arithmetic, precision 80 bits, for the other steps. Program \prog{fable\_sphere\_threepoint.py}, subcommands \prog{certify} and \prog{audit}. \\
+Theorems~\ref{thm:Cfull}, \ref{thm:C} & By hand from Theorems~\ref{thm:Aexact} and~\ref{thm:B}. Parts (b) and (d) use Proposition~\ref{prop:collapse}. \\
+Conjecture~\ref{conj:alld} & Not proved. Numerical observation for four values of $d$ (Section~\ref{sec:numsphere}). \\
+Lemmas~\ref{lem:circ-id}, \ref{lem:circ-gap}, Proposition~\ref{prop:circ-cert} & By hand. The method is that of~\cite{Dun26}. \\
+Facts 1 to 8 of Section~\ref{sec:circ-verify} & By hand (one reason for each fact) and checked with sympy: subcommand \prog{symbolic} of the circle program for Facts 1 to 5, 7 and 8; two separate sympy computations for Fact~6. Facts 1, 2, 4, 5, 7, 8 and a part of Fact~6 are in~\cite{Dun26}. \\
+Theorem~\ref{thm:circ-cert} & Computer-assisted. Arb ball arithmetic, precision 96 bits, two engines; exact audit of the cover. Program \prog{fable\_circle\_certified.py}, subcommand \prog{verify}. The kernels and the scheme of the verification are those of~\cite{Dun26}. \\
+Corollary~\ref{cor:circ-unstable}, Theorem~\ref{thm:circle-below} & Theorem~\ref{thm:circ-cert} and Proposition~\ref{prop:circ-cert}; for the collapse, the cited statements~\cite[Lemma~2.2 and Corollary~2.4]{PRY25} and~\cite{Loj84}. The conditional form of this result is in~\cite{Dun26}. \\
+Remark~\ref{rem:SAcircle} & Follows from Corollary~\ref{cor:circ-unstable}, the cited Lemma~\ref{lem:gradient} and Proposition~\ref{prop:collapse}, and the cited statements~\cite[Corollaries~2.5 and~2.6]{PRY25}. No separate referee pass. \\
+Proposition~\ref{prop:E} & Conditional on the last sentence of Theorem~\ref{thm:circ-cert}; the rest by hand. \\
+Theorem~\ref{thm:triangle}, Lemmas~\ref{lem:reduced} to~\ref{lem:phase} & By hand (Appendix~\ref{app:endpoint}). The identities are checked with sympy (program \prog{fable\_circle\_endpoint.py}, subcommand \prog{symbolic}, 60 checks). \\
+Theorem~\ref{thm:endpoint}, Corollary~\ref{cor:threshold} & Conditional on Theorem~\ref{thm:circ-cert} and on the cited statements of~\cite{PRY25} and~\cite{Loj84}; Theorem~\ref{thm:triangle} for the triangle states. The parts $\beta \ne 2/3$ of the corollary are, in a conditional form, in~\cite{Dun26}. \\
+Remarks~\ref{rem:bridge}, \ref{rem:above23}, \ref{rem:sin3}, Lemma~\ref{lem:sigma} & By hand. \\
+\bottomrule
+\end{tabular}
+\caption{The status of the statements.}
+\label{tab:status}
+\end{table}
+
+\subsection{The referee passes}\label{sec:referee}
+
+The work has three parts: spheres (Sections~\ref{sec:A} and~\ref{sec:three}), the certified verification on the circle (Sections~\ref{sec:dunkley} and~\ref{sec:circ-verify}), and the end point on the circle (Section~\ref{sec:endpoint} and Appendix~\ref{app:endpoint}).
+For each part, one instance of the AI model wrote the proofs and the program, and a second instance refereed them.
+The task of each referee was to find errors.
+Each referee wrote its own code and did not use the program that it checked.
+
+\paragraph{Spheres.}
+The referee found no error that makes Theorem~\ref{thm:Aexact}, Theorem~\ref{thm:B} or Theorem~\ref{thm:Cfull} false.
+It found seven gaps and six overstatements.
+The main repairs are: the bulk search now records each leaf, and the audit of the cover was added; Step~0 was linked to the code of the certified function; the controls were made exact; in Theorem~\ref{thm:Cfull}(c) the sentence that defines a cluster and the step with the merged points were added; the argument of Proposition~\ref{prop:collapse} was written with its citation.
+With its own code the referee confirmed each leaf of the bulk search for $d = 3, \dots, 20$ with Arb, and 350 leaves for each $d$ with a different interval library (mpmath).
+It verified Steps V, T and E with its own code.
+It computed 240 equilibria of its own for $d = 3, 4, 5$; each has $\Str < 0$ for $\beta \le d-2$ and $\tr(\QQ A) < 0$ in the window.
+In 2250 runs of the flow below $\bc(d)$ for $d = 3, 4$, each run collapsed.
+A limit: the referee reviewed the first version of the program.
+The repaired version had no second referee pass.
+The repaired bulk search makes the same decisions as the first version: the box counts are equal for each $d$.
+
+\paragraph{The certified verification on the circle.}
+The referee found no error that makes Theorem~\ref{thm:circ-cert}, Proposition~\ref{prop:circ-cert}, Corollary~\ref{cor:circ-unstable}, Theorem~\ref{thm:circle-below} or the conclusions of Proposition~\ref{prop:E} false.
+Two corrections came from this pass: the value $f'(0) = e^{-2/3}$ in Proposition~\ref{prop:E}(c), and the limit of the threshold statement to the numbers $n$ that 3 divides.
+With its own code the referee confirmed all negative leaves of the two engines (16511 and 23403), with Arb and again with the interval arithmetic of mpmath.
+It also confirmed the tests on the special boxes, and it confirmed the cover with its own exact recursion.
+A search on a grid of 1081800 points of $\cF$ for 45 values of $\beta$ found no point with $\widehat S \ge 0$ other than the known zeros.
+
+\paragraph{The end point.}
+The referee found no error that makes Lemmas~\ref{lem:reduced} to~\ref{lem:phase}, Theorem~\ref{thm:triangle}, Theorem~\ref{thm:endpoint} or Corollary~\ref{cor:threshold} false or unproved.
+Repairs after this pass: the description of the stable set as three segments and not three full rays; the reason why the solution on a ray is injective; the list of the standard facts; the remark that~\cite[Lemma~2.2]{PRY25} is applied to equilibria that are not isolated.
+The referee checked each formula with its own code and made numerical experiments of its own.
+
+\paragraph{The text of this paper.}
+This paper was written from the three refereed reports after the three referee passes.
+A further instance refereed the text of the paper on 22 December 2026, with its own code.
+It found no error that makes a statement false.
+It found one sign error from the change of the convention on the circle, one false sentence on the range of the known result, incomplete credit to~\cite{Dun26} at three places, and one sentence that was false for $d = 2$.
+All of these are repaired.
+Two short arguments were added when the paper was written: Remark~\ref{rem:bridge} and the proof of Lemma~\ref{lem:sigma}.
+This referee pass and the coordinating instance checked them.
+
+\paragraph{Parts with no referee pass.}
+The repairs after the referee pass of the text had no second referee pass.
+Remark~\ref{rem:SAcircle} was added in these repairs.
+The reasons of Facts 1 to 8 in Section~\ref{sec:circ-verify} were added in these repairs also.
+Most of them are from the refereed report on the certificates; the instance that added them checked each fact again with a computer algebra system.
+
+\subsection{The trust base of the computer-assisted results}
+
+Theorems~\ref{thm:B} and~\ref{thm:circ-cert} are not formal proofs.
+They need these assumptions.
+\begin{itemize}
+\item \emph{The ball arithmetic is correct.} Each Arb function returns a ball that contains the exact result for all points of the input balls, and a comparison of balls is true only if it is true for all points. The versions are FLINT~3.6.0 and python-flint~0.9.0, with Python~3.12.4. Nobody audited Arb for this work.
+\item \emph{The exact arithmetic is correct}: Python integers and the module \texttt{fractions}; sympy for the identity (0d) of Step~0 and for the checks of the exact facts; 64-bit integers of numpy for the test of the pairs in the audit of Theorem~\ref{thm:B}.
+\item \emph{The programs are correct.} The programs have about 1740 lines (spheres) and 1370 lines (circle). They are not formally verified. The controls, the two engines on the circle, the exact audits of the covers and the referee passes reduce this risk. They do not remove it.
+\item \emph{The proofs by hand} that reduce the theorems to the lists of inequalities are correct (Sections~\ref{sec:Bargument} and~\ref{sec:circ-verify}).
+\end{itemize}
+The second checks of the referees do not make the trust base much smaller.
+The referee of the spheres used Arb also; it used a different interval library only for a sample of 350 leaves for each $d$.
+The referee of the circle confirmed all negative leaves with a different interval library.
+All runs were made on one machine (Apple M1 Max, macOS).
+A different library with certified enclosures or a proof assistant would give an independent confirmation.
+This was not done.
+
+\subsection{What is not proved}\label{sec:open}
+
+\begin{enumerate}
+\item \emph{Dimensions $d \ge 21$.} Theorem~\ref{thm:B}, and thus Theorem~\ref{thm:Cfull}, is proved for $d = 3, \dots, 20$ only. For $d \ge 21$ and $d - 2 < \beta < \bc(d)$ the statement is Conjecture~\ref{conj:alld}. The window has the length $2/(d+1)$. A proof by hand for all $d$ is the main open question; the family $(\kappa_d, K_d)$ is explicit.
+\item \emph{The translation trace in the window.} $\Str < 0$ for $d - 2 < \beta < \bc(d)$ is open. The method proves $\tr(\QQ A) < 0$ only.
+\item \emph{The end point on spheres.} For $d \ge 3$, $\beta = \bc(d)$ and $n$ a multiple of $d+1$, the regular simplex is a degenerate equilibrium, and the question is open. Appendix~\ref{app:endpoint} treats the case $d = 2$; we did not try the same method for $d \ge 3$.
+\item \emph{The circle, $n$ not a multiple of 3.} The threshold for such $n$ is not known. Theorem~\ref{thm:endpoint} gives only that it is at least $2/3$.
+\item \emph{The normalized model on the circle at the end point.} The theorems of Section~\ref{sec:circle} are for the model (USA). For the model (SA) and $\beta < 2/3$, the collapse is in Remark~\ref{rem:SAcircle}; it uses the same route as the (SA) parts of Theorems~\ref{thm:A} and~\ref{thm:C}, and it had no separate referee pass. For (SA) at the end point $\beta = 2/3$ we state no result. For the triangle states of (SA) there is a sketch only: a computation with a computer algebra system for $n = 6$ and $n = 9$ gave the same structure as in Appendix~\ref{app:endpoint}, with the transverse rate $0.155362\ldots$ in place of $\lambda$. Nobody wrote this proof in full.
+\item \emph{Other weights at the end point.} Theorem~\ref{thm:triangle} is for tokens of equal weight.
+\item \emph{Margins.} We certify the strict sign of $\widehat S$ and of $P_d$. We do not certify a margin. We use only the 11 kernels of~\cite{Dun26} and one family $(\kappa_d, K_d)$; we do not show that they are the best ones.
+\item \emph{Cited theorems.} The book~\cite{Shu87} and the paper~\cite{Loj84} were not read. The statement~\cite[Lemma~2.2]{PRY25} was read as a statement; its proof, which~\cite{PRY25} cites from~\cite{GLPR25}, was not read. The proofs of~\cite{Che26} were not checked, and the statement numbers of~\cite{MTG18,CRMB26,PRY25} are those of the arXiv versions.
+\item \emph{No check by a person.} No person has read the proofs or reviewed the programs. No proof of this paper has a formal verification by a proof assistant. (The Lean files of~\cite{Dun26} formalize the identity and the certificate principle on the circle, not the inequalities.)
+\end{enumerate}
+
+\subsection{The scope of the literature search}\label{sec:search}
+
+The search for earlier proofs of Theorems~\ref{thm:A} and~\ref{thm:C} was made on 22 December 2026 by an instance of the AI model.
+\begin{itemize}
+\item \emph{Read in full or in the relevant parts}, as text of the sources: \cite{MTG18} (all statements and the proofs of the main statements), \cite{CRMB26} (the main sections and three appendices), \cite{PRY25} (full text), \cite{Che26} (the abstract, all main theorems and most sections), the paper of~\cite{Dun26}, and the relevant parts of~\cite{GLPR25,Rig25,BKKRW25,REW24,McR25,MB24,GYC26,LA26}.
+\item \emph{Searched}: 47 keyword queries on arXiv; the lists of the papers that cite~\cite{MTG18,CRMB26,PRY25,GLPR25} at one citation index (the lists were not complete: for example 98 of about 180 entries for~\cite{MTG18}); 37 queries on Zenodo, of which 3 failed; 51 queries on GitHub repository names and descriptions, of which 37 gave a result and 14 were stopped by the rate limit; queries on OpenReview, MathOverflow and Mathematics Stack Exchange; 10 web searches.
+\item \emph{Failed or not done}: the citation lists of a second index and Google Scholar failed; GitHub code search was not used; the lists of accepted papers of conferences were not read; three hits on OpenReview and three journal papers are known by title only; one paper on gradient flows on the sphere with power-law potentials (J.\ Differential Equations, 2021) is known from a part of its abstract only.
+\item \emph{The main limit for the number $\bc(d)$}: a repository on GitHub (\texttt{splay\_state} of the account \texttt{hanwenhuanghep}; 2026, not peer reviewed) has a script that computes the Hessian spectrum of the regular simplex with $d+1$ points for $d = 3, \dots, 9$ by finite differences, for the usual sign of $\beta$. Its manuscript is not public. If the manuscript has a closed formula for the eigenvalues, then the change of sign for the repulsive score follows from that formula. The search could not check this.
+\end{itemize}
+Result: no source that was read gives the collapse for the gain $e^{-\beta t}$ on the interval $(\bmin(d), d-2]$, and none gives the number $d(d-1)/(d+1)$ or the stability of the regular simplex for this gain for $d \ge 3$, apart from~\cite{Men26}.
+The technique of Theorem~\ref{thm:A} has clear precedents (Section~\ref{sec:known}).
+The three-point certificate is the method of~\cite{Dun26}; a weight matrix that is not the identity was not found for $d \ge 3$.
+For the end point, one web search with the words of the problem found only~\cite{PRY25}.
+Nine more searches were on the general question of the stable sets of degenerate critical points.
+This check is not a full literature review.
+The search was of one day.
+New texts on this subject appear each week; the preprint~\cite{Che26} is two days older than the search.
+The search is not a proof that the results are new.
+
+\subsection{Reproducibility}\label{sec:repro}
+
+\paragraph{Programs.}
+There are three programs, one file each.
+They are in the folder \texttt{src} of the repository of this work, \url{https://github.com/cmenge/repulsive-attention-collapse}.
+The folder \texttt{logs} of the repository has the logs of the runs for Theorems~\ref{thm:B} and~\ref{thm:circ-cert}, of the build of the Lean files of~\cite{Dun26}, and of the runs for Section~\ref{sec:endpoint}.
+An archive of the repository with this paper is on Zenodo. Its DOI is \PLACEHOLDER{Zenodo DOI}.
+\begin{itemize}
+\item \prog{fable\_sphere\_threepoint.py} (Sections~\ref{sec:A} and~\ref{sec:three}).\\ sha256 \texttt{83f793f7b3efe27e5a41d226d605abf3c53f216e57039b06af76e90bc07d2bc1}.
+\item \prog{fable\_circle\_certified.py} (Section~\ref{sec:circ-verify}).\\ sha256 \texttt{cc74d76ee845c6472b552cbf7d33506e017d20457470dda0e6c3e13d23568d85}.
+\item \prog{fable\_circle\_endpoint.py} (Section~\ref{sec:endpoint} and Appendix~\ref{app:endpoint}).\\ sha256 \texttt{a4d044144ac5d8b48335dcff873e5606049cde11594315332b56ab062214be1f}.
+\end{itemize}
+The programs are deterministic; each random choice has a fixed seed.
+
+\paragraph{Environment.}
+Python~3.12.4.
+For the first two programs: python-flint~0.9.0 (FLINT~3.6.0), mpmath~1.3.0, numpy~2.5.5, scipy~1.18.1, sympy~1.14.0.
+For the third program: numpy~2.2.5 and sympy~1.13.1.
+
+\paragraph{Commands.}
+In the list, \texttt{PY} is the Python interpreter, \texttt{S} is \prog{fable\_sphere\_threepoint.py}, \texttt{C} is \prog{fable\_circle\_certified.py}, \texttt{E} is \prog{fable\_circle\_endpoint.py}, and \texttt{D} is a directory for the files of the leaves.
+\begin{itemize}
+\item Theorem~\ref{thm:B}, with the controls in the first run (264.0~s, 108.9~s and 336.6~s):\\
+{\small\texttt{PY S certify -{}-dims 3 4 5 6 7 8 -{}-controls -{}-leaves-dir D}}\\
+{\small\texttt{PY S certify -{}-dims 9 10 11 12 -{}-leaves-dir D}}\\
+{\small\texttt{PY S certify -{}-dims 13 14 15 16 17 18 19 20 -{}-leaves-dir D}}
+\item The audit from the files of the leaves, in a new process:\\
+{\small\texttt{PY S audit -{}-leaves-file D/leaves\_d3.txt ... D/leaves\_d20.txt}}
+\item The algebra of Sections~\ref{sec:A} and~\ref{sec:three}, and the numerical tests:\\
+{\small\texttt{PY S symbolic}} and {\small\texttt{PY S check}}
+\item The numerical observations of Section~\ref{sec:numsphere}:\\
+{\small\texttt{PY S larged}}\\
+{\small\texttt{PY S search -{}-per-case 12 -{}-kmax 10}}\\
+{\small\texttt{PY S search -{}-dims 5 -{}-per-case 6 -{}-kmax 9}}
+\item Theorem~\ref{thm:circ-cert}, the two engines (6.0~s and 36.5~s with 3 worker processes):\\
+{\small\texttt{PY C verify}}\\
+{\small\texttt{PY C verify -{}-engine definition}}
+\item The controls, the cross-check and the exact identities on the circle:\\
+{\small\texttt{PY C controls}}, {\small\texttt{PY C crosscheck}}, {\small\texttt{PY C symbolic}}
+\item The comparison of the kernels with the file of~\cite{Dun26} (the option \texttt{-I} is the isolated mode of Python):\\
+{\small\texttt{PY -I C compare <path>/certificates/certificates.json}}
+\item The identities of Appendix~\ref{app:endpoint} and the numerical observations of Section~\ref{sec:endpoint}:\\
+{\small\texttt{PY E symbolic}}, and the subcommands \texttt{control}, \texttt{global} and \texttt{local} of \texttt{E}.
+\end{itemize}
+The times are those of the runs of 22 December 2026 on one machine.
+
+\paragraph{AI authorship and verification disclosure.}
+Instances of the large language model Claude Fable~5.2 (Anthropic) made the proofs, the programs, the referee passes and the literature search of this work.
+The instances were coordinated in one session at the request of the author.
+An instance of the same model wrote the text of this paper from the reports of the other instances.
+The human author decided on the questions and directed the work.
+The work had these checks.
+\begin{itemize}
+\item Four instances of the same model were referees: three for the three parts of the work, and one for the text of this paper (Section~\ref{sec:referee}). Each referee instance wrote its own code and did not use the programs that it checked. The referees found no error that makes a theorem false; their findings on errors in the text, on gaps and on overstatements are repaired. The repairs after the last pass had no further referee pass.
+\item The programs have controls: wrong inputs that the verifiers must refuse. Each control is refused.
+\item The same model made the search for earlier proofs (Section~\ref{sec:search}). The search is not a proof that the results are new.
+\end{itemize}
+The referees and the authors of the proofs are instances of one model.
+Thus the checks are not independent in the sense of a review by a second person or by a different system.
+No person has checked the proofs.
+No proof of this paper has a formal verification by a proof assistant.
+The author is responsible for the errors that are left, and corrections are welcome.
+
+\appendix
+\section{The end point on the circle: proof of Theorem~\ref{thm:triangle}}\label{app:endpoint}
+
+In this appendix $\beta = 2/3$, $n = 3m$ with $m \ge 1$, and $\ts = 2\pi/3$.
+The model is~\eqref{eq:circle} on the torus $\mathbb{T} = (\R/2\pi\Z)^n$, and $\Phi_t$ is its flow.
+The flow is defined for all real $t$, because $\mathbb{T}$ is compact.
+We use these constants:
+\begin{gather*}
+\lambda = \frac{e^{-2/3}}{3} = 0.171139\ldots, \qquad
+f_2 = f''(\ts) = -\frac{5\sqrt3}{6}\, e^{1/3} = -2.014393\ldots, \\
+\varkappa = \frac{|f_2|}{6\sqrt6}, \qquad 3\varkappa = \frac{5\sqrt2\, e^{1/3}}{24} = 0.411186\ldots
+\end{gather*}
+We also use $f(\ts) = \tfrac{\sqrt3}{2}\, e^{1/3}$, $f'(\ts) = 0$ and $f'(0) = e^{-2/3}$.
+
+Fix a split $A = (A_0, A_1, A_2)$, and let $k(i)$ be the index with $i \in A_{k(i)}$.
+$\Tri(A)$ is the circle of the triangle states of $A$.
+The \emph{cluster manifold} is the set of the states with $\theta_i = y_{k(i)}$ for three positions $y_0, y_1, y_2$.
+$\mathcal{S}(A)$ is the set of the initial conditions $\theta \in \mathbb{T}$ such that $\Phi_t(\theta)$ converges to a point of $\Tri(A)$ for $t \to \infty$.
+A triangle state is an equilibrium, because $f$ is odd and has the period $2\pi$.
+
+\subsection{The reduced system}
+
+\paragraph{The vector field.}
+If all tokens of a cluster are at one position, they stay at one position, and $\dot y_k = -\tfrac13 \sum_l f(y_k - y_l)$.
+For the gaps $a_1 = y_1 - y_0$, $a_2 = y_2 - y_1$, $a_3 = 2\pi - a_1 - a_2$ this gives $\dot a_k = -(f(a_k) - \tfrac13 \sum_l f(a_l))$.
+Let $\Pi_0$ be the plane $\{\alpha \in \R^3 : \alpha_1 + \alpha_2 + \alpha_3 = 0\}$ with the Euclidean norm.
+With $a_k = \ts + \alpha_k$, the \emph{reduced system} is
+\begin{equation}\label{eq:R}
+\dot\alpha_k = G_k(\alpha) = -\Bigl( f(\ts + \alpha_k) - \frac13 \sum_{l=1}^3 f(\ts + \alpha_l) \Bigr), \qquad k = 1, 2, 3 .
+\end{equation}
+The field $G$ is analytic and bounded on $\Pi_0$.
+Thus each solution exists for all real times.
+We have $G(0) = 0$, and $DG(0) = 0$ because $f'(\ts) = 0$.
+The terms of second order are
+\[
+G_k(\alpha) = \frac{|f_2|}{2} \Bigl( \alpha_k^2 - \frac13 \sum_l \alpha_l^2 \Bigr) + O(|\alpha|^3) .
+\]
+
+\paragraph{Polar form.}
+Let $e(\varphi)$ be the unit vector of $\Pi_0$ with the components $\sqrt{2/3}\, \cos(\varphi - 2\pi(k-1)/3)$, and let $e'(\varphi)$ be its derivative, a unit vector orthogonal to $e(\varphi)$.
+Each $\alpha \ne 0$ of $\Pi_0$ is $\rho\, e(\varphi)$ with $\rho > 0$.
+Because $G(0) = 0$ and $DG(0) = 0$, the formula of Taylor gives $G(\rho\, e(\varphi)) = \rho^2\, \widehat G(\rho, \varphi)$ with
+\[
+\widehat G(\rho, \varphi) = \int_0^1 (1 - s)\, D^2 G(s \rho\, e(\varphi))\,[e(\varphi), e(\varphi)]\, ds .
+\]
+The function $\widehat G$ is analytic for all real $\rho$ and $\varphi$.
+For a solution of~\eqref{eq:R} that is not zero,
+\begin{equation}\label{eq:polar}
+\dot\rho = \rho^2\, \mathcal{R}(\rho, \varphi), \qquad \dot\varphi = \rho\, \mathcal{A}(\rho, \varphi), \qquad \mathcal{R} = \ip{\widehat G}{e(\varphi)}, \quad \mathcal{A} = \ip{\widehat G}{e'(\varphi)},
+\end{equation}
+and the terms of second order give
+\[
+\mathcal{R}(0, \varphi) = 3\varkappa \cos 3\varphi, \qquad \mathcal{A}(0, \varphi) = -3\varkappa \sin 3\varphi .
+\]
+
+\paragraph{The three incoming rays.}
+For $k = 1, 2, 3$ let $I_k$ be the open half line $\{\alpha : \alpha_k = -2s,\ \alpha_l = s \text{ for } l \ne k,\ s > 0\}$.
+On $I_k$ the gap $k$ is smaller than $\ts$, and the two other gaps are equal and larger than $\ts$.
+In polar form $I_k$ is the ray $\varphi = \varphi_k$ with $\varphi_1 = \pi$, $\varphi_2 = 5\pi/3$, $\varphi_3 = \pi/3$, and $\rho = \sqrt6\, s$.
+For each $k$, $\cos 3\varphi_k = -1$.
+
+\begin{lemma}\label{lem:sigma}
+The line that contains $I_k$ is invariant.
+On it, $\dot s = \sigma(s)$ with
+\[
+\sigma(s) = \tfrac13 \bigl( f(\ts - 2s) - f(\ts + s) \bigr) = -\frac{|f_2|}{2}\, s^2 + O(s^3) .
+\]
+Moreover, $\sigma(s) < 0$ for $0 < s < \pi/3$, and $\sigma(\pi/3) = 0$.
+\end{lemma}
+
+\begin{proof}
+For $l, l'$ different from $k$, $\tfrac{d}{dt}(\alpha_l - \alpha_{l'}) = -(f(\ts + \alpha_l) - f(\ts + \alpha_{l'}))$.
+This is $0$ if $\alpha_l = \alpha_{l'}$.
+Thus the vector field is tangent to the line, and the line is invariant, because solutions are unique.
+The formula for $\dot s$ is $G_l$ on the line, and the expansion follows from $f'(\ts) = 0$.
+
+For the sign, let $0 < s < \pi/3$, $u = \ts - 2s \in (0, \ts)$ and $x = \cos(u/2) \in (1/2, 1)$.
+Then $\ts + s = \pi - u/2$.
+Thus $f(\ts + s) = \sin(u/2)\, e^{\beta x} > 0$ and $f(\ts - 2s) = 2 \sin(u/2)\, x\, e^{-\beta(2x^2 - 1)}$.
+The quotient is $r(x) = 2x\, e^{-\beta(2x^2 + x - 1)}$.
+We have $r(1/2) = 1$, and for $\beta = 2/3$
+\[
+\frac{d}{dx} \log r(x) = \frac1x - \frac23 (4x + 1) = -\frac{(2x - 1)(4x + 3)}{3x} < 0 \qquad \text{for } x > \tfrac12 .
+\]
+Thus $r(x) < 1$ for $x \in (1/2, 1)$, and $f(\ts - 2s) < f(\ts + s)$.
+For $s = \pi/3$ the two values are $f(0) = 0$ and $f(\pi) = 0$.
+\end{proof}
+
+By Lemma~\ref{lem:sigma}, a solution on $I_k$ with $s(0) \in (0, \pi/3)$ has a decreasing $s$, and $s(t) \to 0$ for $t \to \infty$.
+The origin is an equilibrium.
+Thus the half line $I_k$ is invariant, and $\mathcal{A}(\rho, \varphi_k) = 0$ for each $\rho \ge 0$, because $\dot\varphi = 0$ on the ray.
+At $s = \pi/3$ the short gap is $0$; that state is an equilibrium with two clusters at one point.
+Fix a number $s_0 \in (0, \pi/3)$, and let $\ray_k$ be the solution of~\eqref{eq:R} that is at the point of $I_k$ with $s = s_0$ at the time $0$.
+It is defined for all real times, its values are the open segment $\{0 < s < \pi/3\}$ of $I_k$, and for $t \ge 0$ its value of $s$ decreases strictly from $s_0$ to $0$.
+
+\begin{lemma}[the reduced system]\label{lem:reduced}
+Let $p \colon [T, \infty) \to \Pi_0$ be a solution of~\eqref{eq:R} with $p(t) \to 0$.
+Let $p$ be not identically zero.
+Then there are exactly one $k \in \{1, 2, 3\}$ and one real $\tau$ such that $p(t) = \ray_k(t + \tau)$ for all $t \ge T$.
+\end{lemma}
+
+Thus the solutions of the reduced system that converge to the triangle and are not constant are on three segments: the isosceles states with one gap $\ts - 2s$ and two gaps $\ts + s$, $0 < s < \pi/3$.
+Each segment is one orbit.
+
+\begin{proof}
+$p(t) \ne 0$ for all $t$, because the solution through $0$ is the constant solution.
+Write $p(t) = \rho(t)\, e(\varphi(t))$ with $\rho > 0$ and a continuous $\varphi$.
+Let $C_1$ be a common bound of $|\mathcal{R}|$, $|\mathcal{A}|$, $|\partial_\rho \mathcal{R}|$ and $|\partial_\rho \mathcal{A}|$ on the set $0 \le \rho \le \sup_t \rho(t)$.
+
+\emph{Step 1 (a new time).}
+Let $\ell(t) = \int_T^t \rho$.
+The function $\ell$ increases strictly.
+From $\dot\rho = \rho^2 \mathcal{R}$ we get $|\tfrac{d}{dt} \log\rho| \le C_1 \rho$, thus $\log\rho(t) \ge \log\rho(T) - C_1\, \ell(t)$.
+Because $\rho(t) \to 0$, $\ell(t) \to \infty$.
+With $\ell$ as the time,
+\[
+\frac{d\rho}{d\ell} = \rho\, \mathcal{R}(\rho, \varphi), \qquad \frac{d\varphi}{d\ell} = \mathcal{A}(\rho, \varphi) .
+\]
+
+\emph{Step 2 ($\cos 3\varphi \to -1$).}
+Let $\mu = \cos 3\varphi$.
+With the values at $\rho = 0$ and the mean value theorem in $\rho$,
+\begin{align*}
+\frac{d\mu}{d\ell} &= -3 \sin(3\varphi)\, \mathcal{A} = 9\varkappa\,(1 - \mu^2) + \rho\, E_1, & |E_1| &\le 3 C_1, \\
+\frac{d \log\rho}{d\ell} &= \mathcal{R} = 3\varkappa\, \mu + \rho\, E_2, & |E_2| &\le C_1 .
+\end{align*}
+Let $0 < \epsilon < 1$ and $\eta = \min\bigl(9\varkappa\, \epsilon(2 - \epsilon)/2,\ 3\varkappa\,(1 - \epsilon)/2\bigr)$.
+Let $\ell_1$ be such that $3 C_1 \rho \le \eta$ for all $\ell \ge \ell_1$.
+Assume that $\mu(\ell_2) \ge -1 + \epsilon$ for one $\ell_2 \ge \ell_1$.
+For $\mu \in [-1 + \epsilon, 1 - \epsilon]$ we have $1 - \mu^2 \ge \epsilon(2 - \epsilon)$, thus $d\mu/d\ell \ge 9\varkappa\, \epsilon(2 - \epsilon)/2 > 0$.
+Thus $\mu$ does not go below $-1 + \epsilon$ after $\ell_2$.
+It reaches $1 - \epsilon$ after a finite time, at $\ell_3$, and it does not go below $1 - \epsilon$ after $\ell_3$.
+For $\ell \ge \ell_3$, $d\log\rho/d\ell \ge 3\varkappa\,(1 - \epsilon) - \eta > 0$.
+Then $\rho$ increases for $\ell \ge \ell_3$.
+This contradicts $\rho \to 0$.
+Thus $\mu(\ell) < -1 + \epsilon$ for all $\ell \ge \ell_1$.
+Because $\epsilon$ is arbitrary, $\mu(\ell) \to -1$.
+
+\emph{Step 3 ($\varphi$ has a limit).}
+The set $\{\varphi : \cos 3\varphi = -1\}$ is $\{\varphi_1, \varphi_2, \varphi_3\} + 2\pi\Z$.
+It is discrete.
+The function $\varphi$ is continuous, and its distance to this set goes to $0$.
+Thus $\varphi(\ell)$ converges to one point of the set.
+After a shift of $\varphi$ by a multiple of $2\pi$, $\varphi(\ell) \to \varphi_k$ for one $k$.
+
+\emph{Step 4 (the solution is on the ray).}
+Let $\psi = \varphi - \varphi_k$ and $\mathcal{H}(\rho, \psi) = \mathcal{A}(\rho, \varphi_k + \psi)/\mathcal{R}(\rho, \varphi_k + \psi)$.
+We have $\mathcal{R}(0, \varphi_k) = -3\varkappa$, $\mathcal{A}(0, \varphi_k) = 0$ and $\partial_\varphi \mathcal{A}(0, \varphi_k) = 9\varkappa$.
+Thus $\partial_\psi \mathcal{H}(0, 0) = -3$.
+Choose $\rho_1 > 0$ and $\psi_1 > 0$ such that $\mathcal{R} \le -3\varkappa/2$ and $\partial_\psi \mathcal{H} \le -2$ on the box $0 \le \rho \le \rho_1$, $|\psi| \le \psi_1$.
+Let $\ell_4$ be such that the solution is in the box for $\ell \ge \ell_4$.
+There $d\rho/d\ell = \rho\, \mathcal{R} < 0$.
+Thus $\rho$ decreases strictly to $0$, and $\psi$ is a differentiable function $\Omega$ of $\rho$ on $(0, \rho(\ell_4)]$ with
+\[
+\frac{d\Omega}{d\rho} = \frac{\mathcal{H}(\rho, \Omega)}{\rho} .
+\]
+We have $\mathcal{H}(\rho, 0) = 0$, because $\mathcal{A}(\rho, \varphi_k) = 0$.
+The mean value theorem gives $\mathcal{H}(\rho, \Omega) = \partial_\psi \mathcal{H}(\rho, \xi)\, \Omega$ with $\partial_\psi \mathcal{H} \le -2$.
+Thus $\tfrac{d}{d\rho} \Omega^2 \le -(4/\rho)\, \Omega^2$, and $\tfrac{d}{d\rho}(\rho^4 \Omega^2) \le 0$.
+For $0 < \rho \le \rho_2 \le \rho(\ell_4)$ this gives $\rho^4\, \Omega(\rho)^2 \ge \rho_2^4\, \Omega(\rho_2)^2$.
+For $\rho \to 0$ the left side goes to $0$, because $|\Omega| \le \psi_1$.
+Thus $\Omega(\rho_2) = 0$ for each $\rho_2 \in (0, \rho(\ell_4)]$.
+Thus $\varphi = \varphi_k$ for $\ell \ge \ell_4$: the point $p(t)$ is on $I_k$ for all large $t$.
+
+\emph{Step 5 (end).}
+Take $t_1$ so large that $p(t_1)$ is on $I_k$ with a value of $s$ in $(0, s_0]$.
+There is exactly one $\tau_1 \ge 0$ with $\ray_k(\tau_1) = p(t_1)$.
+Solutions are unique.
+Thus $p(t) = \ray_k(t - t_1 + \tau_1)$ for all $t \ge T$.
+The three rays are disjoint, thus $k$ is unique.
+The solution $\ray_k$ is injective, because its parameter $s$ is a solution of a scalar autonomous equation and is not constant, thus strictly monotone.
+Thus $\tau$ is unique.
+\end{proof}
+
+\begin{remark}
+With the time $\ell$, the system is defined on the cylinder $(\rho, \varphi)$ also for $\rho = 0$.
+On the circle $\rho = 0$ it has six equilibria, $\cos 3\varphi = \pm 1$, and each is a hyperbolic saddle.
+At $\varphi_k$ the rates are $-3\varkappa$ (radial) and $+9\varkappa$ (angular); at the three other points they are $+3\varkappa$ and $-9\varkappa$.
+Step~4 is the statement that the stable manifold of the saddle at $\varphi_k$ is the ray.
+The direct proof of Step~4 does not use a stable manifold theorem.
+\end{remark}
+
+\subsection{The full system}
+
+\paragraph{Coordinates.}
+Let $Z$ be the space of all $z \in \R^n$ with $\sum_{i \in A_k} z_i = 0$ for $k = 0, 1, 2$.
+Its dimension is $n - 3$.
+For $(\omega, \alpha, z) \in \R \times \Pi_0 \times Z$ let
+\[
+y_0 = \omega - \tfrac13 (2\alpha_1 + \alpha_2), \qquad y_1 = y_0 + \ts + \alpha_1, \qquad y_2 = y_1 + \ts + \alpha_2, \qquad \theta_i = y_{k(i)} + z_i .
+\]
+This map $\R \times \Pi_0 \times Z \to \R^n$ is affine and bijective.
+Its inverse is: $y_k$ is the mean of $\theta_i$ over $A_k$; $z_i = \theta_i - y_{k(i)}$; $\alpha_1 = y_1 - y_0 - \ts$; $\alpha_2 = y_2 - y_1 - \ts$; $\omega = \tfrac13 (y_0 + y_1 + y_2) - \ts$.
+Let $\Psi$ be this map followed by the projection $\R^n \to \mathbb{T}$.
+The map $\Psi$ is analytic, locally Lipschitz, and a local diffeomorphism.
+$\Psi(\omega, 0, 0)$ is the triangle state with the angle $\omega$, and the set $\{z = 0\}$ is the cluster manifold.
+
+The vector field of~\eqref{eq:circle} on $\R^n$ does not change if the same number is added to all $\theta_i$.
+In the coordinates this is a shift of $\omega$.
+Thus the model is
+\begin{equation}\label{eq:full}
+\dot\omega = \Theta(\alpha, z), \qquad \dot\alpha = G(\alpha) + b(\alpha, z), \qquad \dot z = -\lambda z + r(\alpha, z)
+\end{equation}
+with analytic functions $\Theta$, $b$, $r$ on $\Pi_0 \times Z$, where $G$ is the field of the reduced system~\eqref{eq:R}.
+The two last equations do not contain $\omega$.
+We call them the \emph{$(\alpha, z)$-system}.
+These facts are true.
+\begin{itemize}
+\item[(F1)] $b(\alpha, 0) = 0$ for each $\alpha$. Reason: for $z = 0$ the tokens of one cluster have the same velocity, thus $\dot z = 0$, and the positions of the clusters obey the system of three clusters.
+\item[(F2)] $r(\alpha, 0) = 0$ for each $\alpha$. The reason is the same.
+\item[(F3)] $D_z r(0, 0) = 0$. Reason: at a triangle state, the derivative of the velocity of the token $i \in A_k$ in the direction $v$ is $-\tfrac1n \sum_j f'(\theta_i - \theta_j)(v_i - v_j) = -\tfrac{1}{n}\, e^{-2/3}\, (m v_i - \sum_{j \in A_k} v_j)$. For $v = z \in Z$ this is $-\lambda z_i$, and its mean over each cluster is $0$. Thus the derivative of $\dot z$ in the direction $z$ is $-\lambda z$.
+\item[(F4)] $G(0) = 0$ and $DG(0) = 0$.
+\item[(F5)] $D_z b(\alpha, 0) = 0$ for each $\alpha$. Reason: the derivative of $m\, \dot y_k$ in the direction $z$ at $z = 0$ is $-\tfrac1n \sum_{i \in A_k} \sum_j f'(y_k - y_{k(j)})(z_i - z_j)$. For each cluster $A_l$ the part of this sum with $j \in A_l$ is $f'(y_k - y_l)\,(m \sum_{i \in A_k} z_i - m \sum_{j \in A_l} z_j) = 0$.
+\end{itemize}
+From (F1) and (F2), $D_\alpha b(\alpha, 0) = 0$ and $D_\alpha r(\alpha, 0) = 0$.
+
+\paragraph{Constants.}
+We use the Euclidean norms of $\Pi_0$ and $Z$.
+Let $\gamma = \lambda/2$.
+Choose $\rho_0 > 0$ such that on the convex set $\mathcal{N} = \{(\alpha, z) : |\alpha| \le 2\rho_0,\ |z| \le \rho_0\}$:
+\begin{itemize}
+\item[(K1)] the norm of $D_\alpha (G + b)$ is at most $\gamma/4$;
+\item[(K2)] the norm of $D_z b$ is at most $1$;
+\item[(K3)] $|r(\alpha, z) - r(\tilde\alpha, \tilde z)| \le \epsilon_2\, (|\alpha - \tilde\alpha| + |z - \tilde z|)$ with a number $\epsilon_2$ such that $\epsilon_2 \le \lambda/4$ and $(2\epsilon_2/\lambda)(1 + 4/(3\gamma)) \le 1/2$.
+\end{itemize}
+This is possible: the derivatives in (K1), (K2), (K3) are continuous and are $0$ at $(0, 0)$ by (F1) to (F5).
+
+\begin{lemma}[decay of $z$]\label{lem:decay}
+Let $(\alpha, z)$ be a solution of the $(\alpha, z)$-system that is in $\mathcal{N}$ for $t \in [0, t_1)$.
+Then $|z(t)| \le |z(0)|\, e^{-(3\lambda/4) t}$ there.
+\end{lemma}
+
+\begin{proof}
+By (F2) and (K3), $|r(\alpha, z)| = |r(\alpha, z) - r(\alpha, 0)| \le \epsilon_2 |z|$.
+Thus $\tfrac{d}{dt} |z|^2 = 2 \ip{z}{-\lambda z + r} \le -2 (\lambda - \epsilon_2) |z|^2 \le -\tfrac{3\lambda}{2} |z|^2$.
+\end{proof}
+
+\begin{lemma}[two solutions with the same phase]\label{lem:samephase}
+Let $(\alpha, z)$ and $(\tilde\alpha, \tilde z)$ be two solutions of the $(\alpha, z)$-system that are in $\mathcal{N}$ for all $t \ge 0$.
+Assume that $\sup_{t \ge 0} e^{\gamma t} |\alpha(t) - \tilde\alpha(t)|$ is finite.
+Then
+\[
+|\alpha(0) - \tilde\alpha(0)| \le \frac{8}{3\gamma}\, |z(0) - \tilde z(0)| .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $D = \alpha - \tilde\alpha$, $\zeta = z - \tilde z$ and $\|w\| = \sup_{t \ge 0} e^{\gamma t} |w(t)|$.
+$\|D\|$ is finite by the assumption.
+$\|\zeta\|$ is finite by Lemma~\ref{lem:decay}, because $3\lambda/4 > \gamma$.
+
+(i) By (K1) and (K2), and because $\mathcal{N}$ is convex, $|\dot D| \le (\gamma/4) |D| + |\zeta|$.
+Because $D(t) \to 0$, $D(t) = -\int_t^\infty \dot D$.
+Thus $e^{\gamma t} |D(t)| \le ((\gamma/4) \|D\| + \|\zeta\|)/\gamma$.
+Thus $\|D\| \le \tfrac14 \|D\| + \|\zeta\|/\gamma$, and $\|D\| \le \tfrac{4}{3\gamma} \|\zeta\|$.
+
+(ii) $\dot\zeta = -\lambda \zeta + r(\alpha, z) - r(\tilde\alpha, \tilde z)$.
+The variation of constants formula and (K3) give $e^{\gamma t} |\zeta(t)| \le |\zeta(0)| + \epsilon_2 (\|D\| + \|\zeta\|)/(\lambda - \gamma)$.
+With (i) and $\lambda - \gamma = \lambda/2$, $\|\zeta\| \le |\zeta(0)| + (2\epsilon_2/\lambda)(1 + 4/(3\gamma)) \|\zeta\| \le |\zeta(0)| + \tfrac12 \|\zeta\|$.
+Thus $\|\zeta\| \le 2 |\zeta(0)|$.
+
+(iii) $|D(0)| \le \|D\| \le \tfrac{4}{3\gamma} \cdot 2\, |\zeta(0)|$.
+\end{proof}
+
+\begin{lemma}[asymptotic phase]\label{lem:phase}
+Let $(\alpha, z) \colon [0, \infty) \to \Pi_0 \times Z$ be a solution of the $(\alpha, z)$-system with $(\alpha(t), z(t)) \to (0, 0)$.
+Then there are a time $T \ge 0$ and a solution $p \colon [T, \infty) \to \Pi_0$ of the reduced system~\eqref{eq:R} such that for all $t \ge T$
+\[
+(\alpha(t), z(t)) \in \mathcal{N}, \qquad |p(t)| \le 2\rho_0, \qquad |\alpha(t) - p(t)| \le \rho_0\, e^{-\gamma (t - T)} .
+\]
+In particular $p(t) \to 0$.
+\end{lemma}
+
+\begin{proof}
+Choose $T$ such that $|\alpha(t)| \le \rho_0$ and $|z(t)| \le \min(\rho_0, \gamma\rho_0/8)$ for all $t \ge T$.
+Let $\mathcal{X}$ be the set of the continuous functions $w \colon [T, \infty) \to \Pi_0$ with $\|w\| = \sup_t e^{\gamma (t - T)} |w(t)| \le \rho_0$.
+It is a complete metric space.
+For $w \in \mathcal{X}$ let
+\[
+(\mathcal{T} w)(t) = -\int_t^\infty \bigl[\, G(\alpha(s) + w(s)) - G(\alpha(s)) - b(\alpha(s), z(s)) \,\bigr]\, ds .
+\]
+For $w \in \mathcal{X}$ and $s \ge T$, $|\alpha(s) + w(s)| \le 2\rho_0$.
+By (K1) at $z = 0$ and (F1), $|G(\alpha + w) - G(\alpha)| \le (\gamma/4) |w|$.
+By (F1) and (K2), $|b(\alpha, z)| \le |z|$.
+By Lemma~\ref{lem:decay}, $|z(s)| \le |z(T)|\, e^{-\gamma (s - T)}$.
+Thus the integrand is at most $((\gamma/4) \rho_0 + |z(T)|)\, e^{-\gamma (s - T)}$, and
+\[
+e^{\gamma (t - T)}\, |(\mathcal{T} w)(t)| \le \frac{\rho_0}{4} + \frac{|z(T)|}{\gamma} \le \frac{\rho_0}{4} + \frac{\rho_0}{8} .
+\]
+Thus $\mathcal{T}$ maps $\mathcal{X}$ into $\mathcal{X}$.
+In the same way $\|\mathcal{T} w - \mathcal{T} \tilde w\| \le \tfrac14 \|w - \tilde w\|$.
+By the contraction principle, $\mathcal{T}$ has a fixed point $w \in \mathcal{X}$.
+It is differentiable, and $\dot w = G(\alpha + w) - G(\alpha) - b(\alpha, z)$.
+Let $p = \alpha + w$.
+Then $\dot p = G(\alpha) + b(\alpha, z) + \dot w = G(p)$.
+The three properties follow.
+\end{proof}
+
+Lemma~\ref{lem:phase} does not use a cut-off of the vector field, and it does not use a centre manifold theorem.
+It uses that the cluster manifold is the linear subspace $z = 0$ in the coordinates, and (F1).
+
+\subsection{Proof of Theorem~\ref{thm:triangle}}
+
+\paragraph{Classes.}
+For a solution $q \colon [0, \infty) \to \Pi_0$ of~\eqref{eq:R} with $|q(t)| \le 2\rho_0$ for all $t \ge 0$, let $\Cl(q)$ be the set of the points $(\alpha_0, z_0) \in \mathcal{N}$ with these two properties: the solution $(\alpha, z)$ of the $(\alpha, z)$-system with this initial value is in $\mathcal{N}$ for all $t \ge 0$; and $\sup_{t \ge 0} e^{\gamma t} |\alpha(t) - q(t)|$ is finite.
+By Lemma~\ref{lem:samephase}, two points of $\Cl(q)$ obey $|\alpha_0 - \tilde\alpha_0| \le \tfrac{8}{3\gamma} |z_0 - \tilde z_0|$.
+Thus $\Cl(q)$ is the graph of a Lipschitz map $U_q \colon \Dom_q \to \Pi_0$ on a subset $\Dom_q$ of $Z$:
+\[
+\Cl(q) = \{ (U_q(z), z) : z \in \Dom_q \} .
+\]
+
+\paragraph{The countable family.}
+Let $q_0$ be the zero solution.
+For $k = 1, 2, 3$ let $j_k$ be an integer such that $|\ray_k(t)| \le 2\rho_0$ for all $t \ge j_k$.
+For each integer $j \ge j_k$ let $q_{k,j}$ be the solution $t \mapsto \ray_k(j + t)$, $t \ge 0$.
+
+\paragraph{The cover.}
+Let $\theta \in \mathcal{S}(A)$.
+Then $\Phi_t(\theta)$ converges to a triangle state $\Psi(\omega_*, 0, 0)$.
+The map $\Psi$ is a local diffeomorphism.
+Thus there are a time $T_0 \ge 0$ and a continuous curve $(\omega(t), \alpha(t), z(t))$, $t \ge T_0$, with $\Psi(\omega(t), \alpha(t), z(t)) = \Phi_t(\theta)$ and $(\alpha(t), z(t)) \to (0, 0)$.
+The curve is a solution of~\eqref{eq:full}.
+Lemma~\ref{lem:phase}, with the start time $T_0$, gives a time $T_1 \ge T_0$ and a solution $p$ of~\eqref{eq:R} on $[T_1, \infty)$.
+
+\emph{Case A: $p$ is identically zero.}
+Let $j$ be an integer with $j \ge T_1$.
+Then $(\alpha(j), z(j)) \in \Cl(q_0)$.
+Thus $\theta \in \Phi_{-j}(\Psi(\R \times \Cl(q_0)))$.
+
+\emph{Case B: $p$ is not identically zero.}
+By Lemma~\ref{lem:reduced}, $p(t) = \ray_k(t + \tau)$ for all $t \ge T_1$, with one $k$ and one real $\tau$.
+Let $j$ be an integer with $j \ge T_1 + \tau$ and $j \ge j_k$.
+For $t \ge 0$ we have $j - \tau + t \ge T_1$.
+Thus the solution from the point $(\alpha(j - \tau), z(j - \tau))$ is in $\mathcal{N}$ for all later times, and
+\[
+|\alpha(j - \tau + t) - q_{k,j}(t)| = |\alpha(j - \tau + t) - p(j - \tau + t)| \le \rho_0\, e^{-\gamma (j - \tau + t - T_1)} .
+\]
+Thus $(\alpha(j - \tau), z(j - \tau)) \in \Cl(q_{k,j})$, and
+\[
+\theta = \Phi_{\tau - j}\bigl( \Psi(\omega, U(z), z) \bigr) \qquad \text{with } U = U_{q_{k,j}}, \text{ one real } \omega \text{ and one } z \in \Dom_{q_{k,j}} .
+\]
+
+\paragraph{Measure.}
+Let
+\begin{align*}
+\Xi_{0,j}(\omega, z) &= \Phi_{-j}\bigl( \Psi(\omega, U_{q_0}(z), z) \bigr) && \text{on } \R \times \Dom_{q_0}, \text{ a subset of } \R^{n-2}, \\
+\Xi_{k,j}(\tau, \omega, z) &= \Phi_{\tau - j}\bigl( \Psi(\omega, U_{q_{k,j}}(z), z) \bigr) && \text{on } \R \times \R \times \Dom_{q_{k,j}}, \text{ a subset of } \R^{n-1} .
+\end{align*}
+Each map is Lipschitz on each bounded subset of its domain: the maps $U$ are Lipschitz, and the map $(\tau, \omega, \alpha, z) \mapsto \Phi_{\tau - j}(\Psi(\omega, \alpha, z))$ is analytic on $\R \times \R \times \Pi_0 \times Z$.
+The two cases show that $\mathcal{S}(A)$ is in the union of the images of the maps $\Xi_{0,j}$ (integers $j \ge 0$) and $\Xi_{k,j}$ ($k = 1, 2, 3$, integers $j \ge j_k$).
+This is a countable family.
+
+A Lipschitz map from a bounded subset $B$ of $\R^p$ into a manifold of dimension $n > p$ has an image of measure zero.
+Proof: let $L$ be a positive integer, and cover $B$ by $O(L^p)$ cubes of side $1/L$.
+The image of the part of $B$ in one cube has a diameter $O(1/L)$.
+Thus it is in a set of measure $O(L^{-n})$.
+The sum is $O(L^{p - n})$, and it goes to $0$ for $L \to \infty$.
+
+Each of the maps above has $p = n - 2$ or $p = n - 1$, and its domain is a countable union of bounded sets.
+Thus $\mathcal{S}(A)$ is in a set of measure zero.
+The Lebesgue measure is complete.
+Thus $\mathcal{S}(A)$ has measure zero.
+This ends the proof of Theorem~\ref{thm:triangle}. \qed
+
+\begin{remark}\label{rem:endproof}
+\begin{enumerate}
+\item \emph{The rotation.} The proof does not divide by the rotation. The angle $\omega$ is a free parameter of the maps $\Xi$, because the $(\alpha, z)$-system does not contain $\omega$. The circle of equilibria causes no problem, because the proof uses only the convergence of $(\alpha, z)$.
+\item \emph{Where $\beta = 2/3$ is used.} The proof uses $\beta = 2/3$ at four places: $DG(0) = 0$ and (F3), which come from $f'(\ts) = 0$; $f_2 \ne 0$; and the sign of $\sigma$ in the proof of Lemma~\ref{lem:sigma}. For $\beta > 2/3$ the conclusion is false (Remark~\ref{rem:above23}).
+\item \emph{Case A.} The class $\Cl(q_0)$ contains the solutions that converge to a triangle state with the exponential rate $\gamma$. Such solutions exist for $n \ge 6$. Example: take a triangle state and move the tokens of each cluster by the same small pattern $z$ with the sum zero. This state does not change under the map ``rotate by $\ts$ and move cluster $k$ to cluster $k+1$''. The model~\eqref{eq:circle} keeps this symmetry. Thus $\alpha(t) = 0$ for all $t$, and $z(t) \to 0$ by Lemma~\ref{lem:decay}.
+\item \emph{What the proof does not show.} It does not show that $\mathcal{S}(A)$ is a smooth hypersurface. It gives no bound for the time that a trajectory stays near a triangle state; near a triangle state the time scale is $1/\rho$.
+\item \emph{Other tools.} The cluster manifold near $\Tri(A)$ is not a compact invariant manifold, and it is not overflowing or inflowing invariant. The theorems on normally hyperbolic invariant manifolds and the centre manifold theorems with an asymptotic phase were not used and were not checked in the sources. The direct argument is possible for two reasons: the cluster manifold is a linear subspace in the coordinates, and the set of the points of the reduced system that converge to the triangle is one point and three orbits. A fibration that is only H\"older continuous can map a set of measure zero to a set of positive measure; the argument avoids this problem only because the base set is a countable union of orbits and one point.
+\end{enumerate}
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{BKKRW25}
+M.~Burger, S.~Kabri, Y.~Korolev, T.~Roith, L.~Weigand.
+\newblock Analysis of mean-field models arising from self-attention dynamics in transformer architectures with layer normalization.
+\newblock arXiv:2501.03096, 2025.
+
+\bibitem{Che26}
+H.~Chen.
+\newblock Dimensional phase transitions for synchronization on spheres with bilinear--biquadratic interactions.
+\newblock Preprint, Zenodo, 20 December 2026. DOI: \href{https://doi.org/10.5281/zenodo.25459009}{10.5281/zenodo.25459009}. Not peer reviewed.
+
+\bibitem{CRMB26}
+C.~Criscitiello, Q.~Rebjock, A.~D. McRae, N.~Boumal.
+\newblock Synchronization on circles and spheres with nonlinear interactions.
+\newblock \emph{SIAM J. Appl. Dyn. Syst.} 25(2) (2026), 1207--1237. arXiv:2405.18273.
+
+\bibitem{Dun26}
+A.~Dunkley.
+\newblock Three-point certificates for self-attention dynamics on the circle: a Lean~4 formalization and computational study.
+\newblock Paper and code in the repository \url{https://github.com/adriandunkley/Attention-Sync-Threshold-Lean}, commit \texttt{cfbe87dba9d58a4f1f4459661b4b0d5d80962c56} of 6 December 2026. Not peer reviewed.
+
+\bibitem{GYC26}
+Q.~Gao, Z.~Yang, X.~Chen.
+\newblock Nonequilibrium phases of repulsive self-attention: chaos, attention condensation, and emergent locality.
+\newblock arXiv:2609.28448, 2026.
+
+\bibitem{GLPR25}
+B.~Geshkovski, C.~Letrouit, Y.~Polyanskiy, P.~Rigollet.
+\newblock A mathematical perspective on transformers.
+\newblock \emph{Bull. Amer. Math. Soc.} 62(3) (2025), 427--479. arXiv:2312.10794.
+
+\bibitem{Joh17}
+F.~Johansson.
+\newblock Arb: efficient arbitrary-precision midpoint-radius interval arithmetic.
+\newblock \emph{IEEE Trans. Comput.} 66(8) (2017), 1281--1292. arXiv:1611.02831.
+
+\bibitem{LA26}
+C.~Li, C.~Altafini.
+\newblock Self-attention dynamics in transformers: an overview from a dynamical systems perspective.
+\newblock arXiv:2612.13356, 2026.
+
+\bibitem{Loj84}
+S.~\L ojasiewicz.
+\newblock Sur les trajectoires du gradient d'une fonction analytique.
+\newblock In \emph{Seminari di Geometria 1982--1983}, Universit\`a degli Studi di Bologna, 1984, 115--117.
+
+\bibitem{MTG18}
+J.~Markdahl, J.~Thunberg, J.~Gon\c{c}alves.
+\newblock Almost global consensus on the $n$-sphere.
+\newblock \emph{IEEE Trans. Automat. Control} 63(6) (2018), 1664--1675. arXiv:1609.04885.
+
+\bibitem{McR25}
+A.~D. McRae.
+\newblock Benign landscapes for synchronization on spheres via normalized Laplacian matrices.
+\newblock arXiv:2503.18801, 2025.
+
+\bibitem{MB24}
+A.~D. McRae, N.~Boumal.
+\newblock Benign landscapes of low-dimensional relaxations for orthogonal synchronization on general graphs.
+\newblock \emph{SIAM J. Optim.} 34(2) (2024), 1427--1454. arXiv:2307.02941.
+
+\bibitem{Men26}
+C.~Menge.
+\newblock High-dimensional spherical self-attention crystals: polytope uniqueness, collapse and instability thresholds, bar-and-joint rigidity, V\'azsonyi--Reuleaux polyhedra, and chiral spinning attractors.
+\newblock Preprint, Zenodo, version of 21 December 2026. DOI: \href{https://doi.org/10.5281/zenodo.25494461}{10.5281/zenodo.25494461}. Repository: \url{https://github.com/cmenge/spherical-attention-crystals}.
+
+\bibitem{PRY25}
+Y.~Polyanskiy, P.~Rigollet, A.~Yao.
+\newblock Synchronization of mean-field models on the circle.
+\newblock arXiv:2507.22857, 2025.
+
+\bibitem{REW24}
+F.~Rakoto Endor, I.~Waldspurger.
+\newblock Benign landscape for Burer--Monteiro factorizations of MaxCut-type semidefinite programs.
+\newblock arXiv:2411.03103, 2024.
+
+\bibitem{Rig25}
+P.~Rigollet.
+\newblock The mean-field dynamics of transformers.
+\newblock arXiv:2512.01868, 2025.
+
+\bibitem{Shu87}
+M.~Shub.
+\newblock \emph{Global Stability of Dynamical Systems}.
+\newblock Springer, New York, 1987.
+
+\end{thebibliography}
+
+\end{document}

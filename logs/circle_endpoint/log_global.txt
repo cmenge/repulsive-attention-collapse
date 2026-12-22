@@ -1,0 +1,74 @@
+Random starts, uniform on the torus. RK4, step 0.25. A run is 'synchronized' when |mean e^ix| > 1 - 1e-9.
+'At the triangle': three clusters of n/3 tokens, rho < 1e-9 and zmax < 1e-9 (the run stops).
+'Near a triangle': three clusters of n/3 tokens, rho < 0.3, zmax < 0.05, not yet at the triangle.
+beta = -0.70, n = 3, N = 200000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50       199210                0            517      273   rho: min 1.03e-03, median 2.87e-02, max 2.82e-01; cos(3 phi) < 0 for 85
+       100       199546                0            422       32   rho: min 1.73e-04, median 4.40e-03, max 2.01e-01; cos(3 phi) < 0 for 60
+       200       199590                0            410        0   rho: min 4.98e-06, median 1.30e-04, max 7.86e-02; cos(3 phi) < 0 for 58
+       400       199590                0            410        0   rho: min 4.13e-09, median 1.08e-07, max 2.34e-03; cos(3 phi) < 0 for 58
+       800       199590              409              1        0   rho: min 1.65e-09, median 1.65e-09, max 1.65e-09; cos(3 phi) < 0 for 0
+      1600       199590              410              0        0   
+  end: synchronized 199590, at the triangle 410, not decided 0 (of 200000); time 35 s
+beta = -0.70, n = 6, N = 100000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50        99971                0             16       13   rho: min 1.10e-02, median 3.51e-02, max 2.18e-01; cos(3 phi) < 0 for 2
+       100        99988                0             12        0   rho: min 1.77e-03, median 7.45e-03, max 2.73e-02; cos(3 phi) < 0 for 2
+       200        99988                0             12        0   rho: min 5.05e-05, median 2.35e-04, max 1.15e-03; cos(3 phi) < 0 for 2
+       400        99988                0             12        0   rho: min 4.18e-08, median 1.95e-07, max 9.67e-07; cos(3 phi) < 0 for 2
+       800        99988               12              0        0   
+  end: synchronized 99988, at the triangle 12, not decided 0 (of 100000); time 47 s
+beta = -0.70, n = 9, N = 50000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50        49999                0              0        1   
+       100        50000                0              0        0   
+  end: synchronized 50000, at the triangle 0, not decided 0 (of 50000); time 43 s
+beta = -0.70, n = 12, N = 30000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50        30000                0              0        0   
+  end: synchronized 30000, at the triangle 0, not decided 0 (of 30000); time 41 s
+beta = -2/3, n = 3, N = 200000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50       199685                0            114      201   rho: min 7.23e-03, median 6.46e-02, max 2.99e-01; cos(3 phi) < 0 for 20
+       100       199939                0             35       26   rho: min 8.20e-03, median 4.04e-02, max 2.33e-01; cos(3 phi) < 0 for 7
+       200       199984                0             13        3   rho: min 1.05e-02, median 2.00e-02, max 1.18e-01; cos(3 phi) < 0 for 0
+       400       199997                0              2        1   rho: min 7.26e-02, median 1.16e-01, max 1.59e-01; cos(3 phi) < 0 for 0
+       800       200000                0              0        0   
+  end: synchronized 200000, at the triangle 0, not decided 0 (of 200000); time 35 s
+beta = -2/3, n = 6, N = 100000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50        99981                0              5       14   rho: min 4.07e-02, median 1.29e-01, max 1.67e-01; cos(3 phi) < 0 for 1
+       100        99999                0              1        0   rho: min 2.47e-02, median 2.47e-02, max 2.47e-02; cos(3 phi) < 0 for 1
+       200        99999                0              1        0   rho: min 7.14e-02, median 7.14e-02, max 7.14e-02; cos(3 phi) < 0 for 0
+       400       100000                0              0        0   
+  end: synchronized 100000, at the triangle 0, not decided 0 (of 100000); time 48 s
+beta = -2/3, n = 9, N = 50000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50        49998                0              1        1   rho: min 1.14e-01, median 1.14e-01, max 1.14e-01; cos(3 phi) < 0 for 0
+       100        50000                0              0        0   
+  end: synchronized 50000, at the triangle 0, not decided 0 (of 50000); time 42 s
+beta = -2/3, n = 12, N = 30000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50        30000                0              0        0   
+  end: synchronized 30000, at the triangle 0, not decided 0 (of 30000); time 41 s
+beta = -0.63, n = 3, N = 200000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50       199906                0             18       76   rho: min 3.94e-02, median 9.16e-02, max 2.59e-01; cos(3 phi) < 0 for 10
+       100       199998                0              0        2   
+       200       200000                0              0        0   
+  end: synchronized 200000, at the triangle 0, not decided 0 (of 200000); time 36 s
+beta = -0.63, n = 6, N = 100000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50        99998                0              0        2   
+       100       100000                0              0        0   
+  end: synchronized 100000, at the triangle 0, not decided 0 (of 100000); time 47 s
+beta = -0.63, n = 9, N = 50000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50        49999                0              0        1   
+       100        50000                0              0        0   
+  end: synchronized 50000, at the triangle 0, not decided 0 (of 50000); time 42 s
+beta = -0.63, n = 12, N = 30000
+         T synchronized  at the triangle  near triangle    other   detail of the runs near a triangle
+        50        30000                0              0        0   
+  end: synchronized 30000, at the triangle 0, not decided 0 (of 30000); time 41 s
+python3 $P global  405.44s user 90.68s system 99% cpu 8:18.18 total

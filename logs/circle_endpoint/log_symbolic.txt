@@ -1,0 +1,75 @@
+S1. The function f at beta = -2/3
+  [ok] f'(t) = exp(beta cos t) (cos t - beta sin^2 t)
+  [ok] f'(0) = exp(beta)  (it is exp(-2/3), not 1, at beta = -2/3)
+  [ok] f'(2 pi/3) = -(3 beta + 2) exp(-beta/2)/4
+  [ok] f'(2 pi/3) = 0 at beta = -2/3
+  [ok] f''(2 pi/3) = -(5 sqrt 3/6) exp(1/3) at beta = -2/3
+  [ok] f(2 pi/3) = (sqrt 3/2) exp(1/3) at beta = -2/3
+     f''(2 pi/3) = -5*sqrt(3)*exp(1/3)/6 = -2.014393023270
+     lambda = exp(-2/3)/3 = 0.171139039678
+S2. The equal triangle with n/3 tokens at each corner, beta = -2/3, exact
+  [ok] n = 3: each force is zero (stationary state)
+  [ok] n = 3: the three cluster vectors are in the null space of Hess En
+  [ok] n = 3: Hess En w = -(exp(-2/3)/3) w for 0 independent vectors w with sum zero in each cluster
+  [ok] n = 3: Q(v) = (exp(-2/3)/n^2) sum over ordered pairs in one cluster of (v_i - v_j)^2
+  [ok] n = 6: each force is zero (stationary state)
+  [ok] n = 6: the three cluster vectors are in the null space of Hess En
+  [ok] n = 6: Hess En w = -(exp(-2/3)/3) w for 3 independent vectors w with sum zero in each cluster
+  [ok] n = 6: Q(v) = (exp(-2/3)/n^2) sum over ordered pairs in one cluster of (v_i - v_j)^2
+  [ok] n = 9: each force is zero (stationary state)
+  [ok] n = 9: the three cluster vectors are in the null space of Hess En
+  [ok] n = 9: Hess En w = -(exp(-2/3)/3) w for 6 independent vectors w with sum zero in each cluster
+  [ok] n = 9: Q(v) = (exp(-2/3)/n^2) sum over ordered pairs in one cluster of (v_i - v_j)^2
+  [ok] n = 12: each force is zero (stationary state)
+  [ok] n = 12: the three cluster vectors are in the null space of Hess En
+  [ok] n = 12: Hess En w = -(exp(-2/3)/3) w for 9 independent vectors w with sum zero in each cluster
+  [ok] n = 12: Q(v) = (exp(-2/3)/n^2) sum over ordered pairs in one cluster of (v_i - v_j)^2
+S3. The equations in the coordinates (y, z): x_i = y_k + z_i for i in cluster k (general beta)
+  [ok] n = 6: for z = 0 the tokens of one cluster have the same velocity (C is invariant)
+  [ok] n = 6: on C the cluster positions obey y_k' = -(1/3) sum_l f(y_k - y_l)
+  [ok] n = 6: d(y')/dz = 0 at z = 0 on the space Z, for each y and each beta (thus h = O(|z|^2))
+  [ok] n = 6: at the triangle and beta = -2/3, d(z')/dz = -(exp(-2/3)/3) Id on Z
+  [ok] n = 9: for z = 0 the tokens of one cluster have the same velocity (C is invariant)
+  [ok] n = 9: on C the cluster positions obey y_k' = -(1/3) sum_l f(y_k - y_l)
+  [ok] n = 9: d(y')/dz = 0 at z = 0 on the space Z, for each y and each beta (thus h = O(|z|^2))
+  [ok] n = 9: at the triangle and beta = -2/3, d(z')/dz = -(exp(-2/3)/3) Id on Z
+S4. The reduced system of three clusters of mass 1/3 (beta = -2/3)
+  [ok] a' = (1/3)(f(b) + f(c) - 2 f(a)) with c = 2 pi - a - b
+  [ok] b' = (1/3)(f(a) + f(c) - 2 f(b))
+  [ok] alpha_k' = (|f''(t0)|/2) (alpha_k^2 - mean of alpha_l^2) + O(|alpha|^3); no linear term
+  [ok] the polar form has alpha_1 + alpha_2 + alpha_3 = 0 and |alpha| = rho
+  [ok] u_1 = rho cos phi and u_2 = rho sin phi in the orthonormal basis (e_1, e_2)
+  [ok] rho'/rho^2 -> 3c cos(3 phi) with 3c = 5 sqrt(2) exp(1/3)/24 = |f''(t0)|/(2 sqrt 6)
+  [ok] phi'/rho -> -3c sin(3 phi)
+     3c = 0.411186254036, 1/(3c) = 2.431987913468
+  [ok] incoming direction phi = pi/3: radial rate -3c, angular rate +9c, quotient -3
+  [ok] incoming direction phi = pi: radial rate -3c, angular rate +9c, quotient -3
+  [ok] incoming direction phi = 5*pi/3: radial rate -3c, angular rate +9c, quotient -3
+  [ok] outgoing direction phi = 0: radial rate +3c, angular rate -9c
+  [ok] outgoing direction phi = 2*pi/3: radial rate +3c, angular rate -9c
+  [ok] outgoing direction phi = 4*pi/3: radial rate +3c, angular rate -9c
+  [ok] the line alpha = (-2s, s, s) is invariant, and s' = (1/3)(f(t0 - 2s) - f(t0 + s))
+  [ok] s' = -(|f''(t0)|/2) s^2 + O(s^3): s decreases to 0 for small s > 0
+  [ok] on this line rho = sqrt(6) s and phi = pi (for s > 0)
+  [ok] G(t) = (exp(beta) - exp(beta cos t))/beta has G' = f and G(0) = 0
+  [ok] n = 3: on the cluster manifold En = -(n/9) (G(a) + G(b) + G(c))
+  [ok] n = 6: on the cluster manifold En = -(n/9) (G(a) + G(b) + G(c))
+  [ok] G(a) + G(b) + G(c) = 3 G(t0) + (f''(t0)/6) (alpha_1^3 + alpha_2^3 + alpha_3^3) + O(|alpha|^4)
+  [ok] alpha_1^3 + alpha_2^3 + alpha_3^3 = 3 alpha_1 alpha_2 alpha_3 if the sum of the alpha_k is zero
+  [ok] in the polar form alpha_1^3 + alpha_2^3 + alpha_3^3 = rho^3 cos(3 phi)/sqrt(6)
+  [ok] thus En = En(triangle) + (n/9) c rho^3 cos(3 phi) + O(rho^4) on the cluster manifold, c = |f''(t0)|/(6 sqrt 6)
+  [ok] d/ds cos(3 phi) = 9c (1 - cos^2(3 phi)) at rho = 0 (with d phi/ds = -3c sin(3 phi))
+S5. Numerical spectrum of Hess En at the triangle (numpy), beta = -2/3
+     n =  3: 3 eigenvalues with |value| < 1e-12; the other 0 are in [nan, nan]
+  [ok] n = 3: 3 zero eigenvalues and n - 3 eigenvalues equal to -exp(-2/3)/3 (to 1e-12)
+     n =  6: 3 eigenvalues with |value| < 1e-12; the other 3 are in [-0.171139039678, -0.171139039678]
+  [ok] n = 6: 3 zero eigenvalues and n - 3 eigenvalues equal to -exp(-2/3)/3 (to 1e-12)
+     n =  9: 3 eigenvalues with |value| < 1e-12; the other 6 are in [-0.171139039678, -0.171139039678]
+  [ok] n = 9: 3 zero eigenvalues and n - 3 eigenvalues equal to -exp(-2/3)/3 (to 1e-12)
+     n = 12: 3 eigenvalues with |value| < 1e-12; the other 9 are in [-0.171139039678, -0.171139039678]
+  [ok] n = 12: 3 zero eigenvalues and n - 3 eigenvalues equal to -exp(-2/3)/3 (to 1e-12)
+S6. An analytic function on the circle with a degenerate critical point that attracts an arc
+  [ok] E = sin^3(theta): E'(0) = E''(0) = 0, E'''(0) = 6 (not a local maximum)
+  [ok] E' = 3 sin^2(theta) cos(theta) > 0 at theta = -pi/4 (and on all of (-pi/2, 0))
+RESULT: 60 of 60 symbolic checks pass
+python3 $P symbolic  4.86s user 0.11s system 97% cpu 5.084 total

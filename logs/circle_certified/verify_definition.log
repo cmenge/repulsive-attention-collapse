@@ -1,0 +1,73 @@
+python 3.12.4, python-flint 0.9.0, FLINT 3.6.0, precision 96 bits, engine definition
+row 1  type endpoint  beta range (-2/3, -63/100]  k = [-26, -26, 17] / 18  engine definition
+   square at V: half side r = 1/24 (in units of pi; 0.1309 rad)
+   box at T: rho = 1/48 (in units of pi; 0.0654 rad)
+   box at E: rho = 1/48 (in units of pi; 0.0654 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 23950.  Box tests: 2570.
+   leaves: 2031  (certified negative 1819, in special boxes 5, outside F 207);  deepest cell level 7, deepest beta level 4
+   largest certified upper bound of S on a leaf: -2.553e-05;  audit: cover is exact;  leaves sha256 db1ac464c718c4eb
+   time 8.7 s, precision 96 bits
+row 2  type regular  beta range [-63/100, -43/100]  k = [-203, -198] / 100  engine definition
+   square at V: half side r = 1/12 (in units of pi; 0.2618 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 1639.  Box tests: 3296.
+   leaves: 2352  (certified negative 2148, in special boxes 1, outside F 203);  deepest cell level 6, deepest beta level 6
+   largest certified upper bound of S on a leaf: -5.110e-05;  audit: cover is exact;  leaves sha256 7f148e56ba2964a2
+   time 1.1 s, precision 96 bits
+row 3  type regular  beta range [-43/100, 7/100]  k = [-97, -70] / 100  engine definition
+   square at V: half side r = 1/12 (in units of pi; 0.2618 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 11231.  Box tests: 1709.
+   leaves: 1214  (certified negative 1093, in special boxes 1, outside F 120);  deepest cell level 5, deepest beta level 3
+   largest certified upper bound of S on a leaf: -7.815e-04;  audit: cover is exact;  leaves sha256 021258ba083fc2ef
+   time 3.7 s, precision 96 bits
+row 4  type regular  beta range [7/100, 57/100]  k = [-101, -24] / 100  engine definition
+   square at V: half side r = 1/24 (in units of pi; 0.1309 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 23069.  Box tests: 1331.
+   leaves: 985  (certified negative 872, in special boxes 1, outside F 112);  deepest cell level 7, deepest beta level 2
+   largest certified upper bound of S on a leaf: -3.778e-04;  audit: cover is exact;  leaves sha256 be92d509435809fc
+   time 7.2 s, precision 96 bits
+row 5  type regular  beta range [57/100, 107/100]  k = [-122, -14] / 100  engine definition
+   square at V: half side r = 1/24 (in units of pi; 0.1309 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 26408.  Box tests: 1332.
+   leaves: 958  (certified negative 858, in special boxes 1, outside F 99);  deepest cell level 7, deepest beta level 1
+   largest certified upper bound of S on a leaf: -5.616e-04;  audit: cover is exact;  leaves sha256 35bca4f2682adb48
+   time 8.1 s, precision 96 bits
+row 6  type regular  beta range [107/100, 157/100]  k = [-86, -32] / 100  engine definition
+   square at V: half side r = 1/24 (in units of pi; 0.1309 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 31741.  Box tests: 1465.
+   leaves: 1113  (certified negative 988, in special boxes 1, outside F 124);  deepest cell level 7, deepest beta level 1
+   largest certified upper bound of S on a leaf: -7.138e-04;  audit: cover is exact;  leaves sha256 b75390fc59a913dc
+   time 9.8 s, precision 96 bits
+row 7  type regular  beta range [157/100, 207/100]  k = [-66, -42] / 100  engine definition
+   square at V: half side r = 1/24 (in units of pi; 0.1309 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 36283.  Box tests: 1633.
+   leaves: 1233  (certified negative 1106, in special boxes 1, outside F 126);  deepest cell level 7, deepest beta level 1
+   largest certified upper bound of S on a leaf: -2.138e-04;  audit: cover is exact;  leaves sha256 9b76db2e056dd0a8
+   time 11.3 s, precision 96 bits
+row 8  type regular  beta range [207/100, 257/100]  k = [-51, -50] / 100  engine definition
+   square at V: half side r = 1/48 (in units of pi; 0.0654 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 42662.  Box tests: 2389.
+   leaves: 1736  (certified negative 1585, in special boxes 1, outside F 150);  deepest cell level 8, deepest beta level 2
+   largest certified upper bound of S on a leaf: -3.082e-05;  audit: cover is exact;  leaves sha256 50a425cef2fecae6
+   time 13.0 s, precision 96 bits
+row 9  type regular  beta range [257/100, 307/100]  k = [-24, -63] / 100  engine definition
+   square at V: half side r = 1/48 (in units of pi; 0.0654 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 43409.  Box tests: 3665.
+   leaves: 2615  (certified negative 2456, in special boxes 1, outside F 158);  deepest cell level 8, deepest beta level 3
+   largest certified upper bound of S on a leaf: -9.973e-05;  audit: cover is exact;  leaves sha256 24b3ec6cff385e27
+   time 13.6 s, precision 96 bits
+row 10  type regular  beta range [307/100, 357/100]  k = [-6, -58, -9] / 100  engine definition
+   square at V: half side r = 1/48 (in units of pi; 0.0654 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 43736.  Box tests: 6199.
+   leaves: 4232  (certified negative 4061, in special boxes 1, outside F 170);  deepest cell level 8, deepest beta level 4
+   largest certified upper bound of S on a leaf: -2.399e-04;  audit: cover is exact;  leaves sha256 9d93d5f9cd8fe392
+   time 16.4 s, precision 96 bits
+row 11  type regular  beta range [357/100, 4]  k = [12, -59, -15] / 100  engine definition
+   square at V: half side r = 1/48 (in units of pi; 0.0654 rad)
+   CERTIFIED.  Hessian and beta-derivative evaluations: 23688.  Box tests: 9757.
+   leaves: 6650  (certified negative 6417, in special boxes 1, outside F 232);  deepest cell level 7, deepest beta level 4
+   largest certified upper bound of S on a leaf: -1.108e-05;  audit: cover is exact;  leaves sha256 db6086cbbc7fa09d
+   time 9.9 s, precision 96 bits
+range audit (exact rationals): the 11 rows are contiguous from -2/3 to 4: True
+rows 1,2,3,4,5,6,7,8,9,10,11: contiguous True; union of the ranges = (-2/3, 4] = (-0.666667, 4.000000]
+total: 11 rows, 11 certified, Hessian and beta-derivative evaluations 307816, box tests 35346, negative leaves 23403, wall time 36.5 s
+RESULT: ALL SELECTED ROWS CERTIFIED

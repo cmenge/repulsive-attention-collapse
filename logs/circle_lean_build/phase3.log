@@ -1,0 +1,104 @@
+== own check file
+hasDerivAt_f : ∀ (β θ : ℝ), HasDerivAt (f β) (f' β θ) θ
+@form_single : ∀ {n : ℕ} (β : ℝ) (w x : Fin n → ℝ) (i : Fin n),
+  (form β w x fun k => if k = i then 1 else 0) = 2 * w i * stiffness β w x i
+@repelled : ∀ {n : ℕ} {β : ℝ} {w x : Fin n → ℝ} {i : Fin n},
+  IsStationary β w x → stiffness β w x i < 0 → ∀ᶠ (y : ℝ) in nhdsWithin (x i) {x i}ᶜ, (y - x i) * probe β w x i y < 0
+@two_cluster : ∀ {β : ℝ} {w x : Fin 2 → ℝ},
+  (∀ (i : Fin 2), 0 < w i) →
+    x 0 < x 1 →
+      x 1 < x 0 + 2 * Real.pi → IsStationary β w x → x 1 = x 0 + Real.pi ∧ ∀ (i : Fin 2), stiffness β w x i < 0
+@three_cluster : ∀ {β : ℝ} {w x : Fin 3 → ℝ},
+  (∀ (i : Fin 3), 0 < w i) →
+    x 0 < x 1 → x 1 < x 2 → x 2 < x 0 + 2 * Real.pi → IsStationary β w x → -2 / 3 < β → ∃ i, stiffness β w x i < 0
+triangle_stationary : ∀ (β m : ℝ), IsStationary β (fun x => m) tri
+@triangle_stable_iff : ∀ {β m : ℝ}, m ≠ 0 → ((∀ (v : Fin 3 → ℝ), 0 ≤ form β (fun x => m) tri v) ↔ β ≤ -2 / 3)
+@sum_kernel : ∀ {n : ℕ} {β : ℝ} {w x : Fin n → ℝ} (K : ℝ → ℝ),
+  IsStationary β w x → ∑ i, ∑ j, ∑ k, w i * w j * w k * kernel K β (x i) (x j) (x k) = 6 * (mass w * harmonic β w x)
+@unstable_of_certificate : ∀ {n : ℕ} {β ε : ℝ} {w x : Fin n → ℝ} {K : ℝ → ℝ},
+  (∀ (i : Fin n), 0 < w i) →
+    IsStationary β w x →
+      0 < ε →
+        (∀ (p q r : ℝ), kernel K β p q r ≤ -ε * spread3 p q r) →
+          ∀ {i j : Fin n},
+            Real.cos (x i - x j) < 1 →
+              (form β w x fun i => Real.sin (x i)) < 0 ∨ (form β w x fun i => Real.cos (x i)) < 0
+@unstable_of_strict_certificate : ∀ {n : ℕ} {β : ℝ} {w x : Fin n → ℝ} {K : ℝ → ℝ},
+  (∀ (i : Fin n), 0 < w i) →
+    IsStationary β w x →
+      (∀ (p q r : ℝ), kernel K β p q r ≤ 0) →
+        (∀ (p q r : ℝ), kernel K β p q r = 0 → Real.cos (p - q) = 1) →
+          ∀ {i j : Fin n},
+            Real.cos (x i - x j) < 1 →
+              (form β w x fun i => Real.sin (x i)) < 0 ∨ (form β w x fun i => Real.cos (x i)) < 0
+@kernel_gap : ∀ {K : ℝ → ℝ},
+  (∀ (t : ℝ), K (-t) = -K t) →
+    ∀ (β a b : ℝ),
+      kernel K β 0 a (a + b) =
+        2 * (g β a + g β b + g β (a + b)) - K a * (f β b - f β (a + b)) - K b * (f β a - f β (a + b)) +
+          K (a + b) * (f β a + f β b)
+'Attention.three_cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attention.two_cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attention.triangle_stable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attention.sum_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attention.unstable_of_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attention.unstable_of_strict_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attention.kernel_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Attention.fin_three' depends on axioms: [propext]
+== own check rc=0
+== control 1: replace the proof of f_zero by sorry; the build must fail in Audit
+⚠ [6642/6653] Built Attention.Basic (1.6s)
+warning: Attention/Basic.lean:64:8: declaration uses `sorry`
+✖ [6651/6653] Building Audit (3.5s)
+trace: .> LEAN_PATH=LEAN_BUILD_DIR/repo/.lake/packages/Cli/.lake/build/lib/lean:LEAN_BUILD_DIR/repo/.lake/pa
+info: Audit.lean:21:0: 'Attention.f_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+error: Audit.lean:20:0: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'Attention.f_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
++ info: 'Attention.f_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: Audit.lean:33:0: 'Attention.probe_self' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+error: Audit.lean:32:0: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'Attention.probe_self' depends on axioms: [propext, Classical.choice, Quot.sound]
++ info: 'Attention.probe_self' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: Audit.lean:41:0: 'Attention.repelled' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+error: Audit.lean:40:0: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'Attention.repelled' depends on axioms: [propext, Classical.choice, Quot.sound]
++ info: 'Attention.repelled' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: Audit.lean:109:0: 'Attention.three_cluster' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+error: Audit.lean:108:0: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'Attention.three_cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
++ info: 'Attention.three_cluster' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: Audit.lean:113:0: 'Attention.two_cluster' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+error: Audit.lean:112:0: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'Attention.two_cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
++ info: 'Attention.two_cluster' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: Audit.lean:153:0: 'Attention.triangle_stationary' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+error: Audit.lean:152:0: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'Attention.triangle_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
++ info: 'Attention.triangle_stationary' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Some required targets logged failures:
+- Audit
+error: build failed
+== control 1 build rc=1 (must not be 0)
+== control 2: change one expected axiom list in Audit.lean; the build must fail
+✖ [6651/6653] Building Audit (3.4s)
+trace: .> LEAN_PATH=LEAN_BUILD_DIR/repo/.lake/packages/Cli/.lake/build/lib/lean:LEAN_BUILD_DIR/repo/.lake/pa
+info: Audit.lean:109:0: 'Attention.three_cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+error: Audit.lean:108:0: ❌️ Docstring on `#guard_msgs` does not match generated message:
+
+- info: 'Attention.three_cluster' depends on axioms: [propext, Quot.sound]
++ info: 'Attention.three_cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+Some required targets logged failures:
+- Audit
+error: build failed
+== control 2 build rc=1 (must not be 0)
+== restore and build again
+✔ [6651/6653] Built Audit (3.5s)
+Build completed successfully (6653 jobs).
+== final build rc=0
+all nine files are equal to the download again

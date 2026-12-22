@@ -1,0 +1,13 @@
+== start 10:29:55
+== sandbox profile active (no network, no /Users)
+curl: (6) Could not resolve host: example.com
+network closed (good)
+/Users closed (good)
+✔ [6640/6653] Built Attention.Basic (4.9s)
+✔ [6642/6653] Built Attention.Certificate (1.5s)
+✔ [6644/6653] Built Attention.Algebra (7.0s)
+✔ [6646/6653] Built Attention.Three (2.5s)
+✔ [6648/6653] Built Attention (1.6s)
+✔ [6651/6653] Built Audit (9.1s)
+Build completed successfully (6653 jobs).
+== build rc=0 10:30:17

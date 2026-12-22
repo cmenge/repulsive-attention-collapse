@@ -1,0 +1,20 @@
+Data of a third party in this repository
+========================================
+
+The file src/fable_circle_certified.py contains a copy of the 11 certificate
+kernels (the coefficients and the ranges of beta) of this work:
+
+  A. Dunkley, "Three-point certificates for self-attention dynamics on the
+  circle: a Lean 4 formalization and computational study".
+  Repository: https://github.com/adriandunkley/Attention-Sync-Threshold-Lean
+  Commit: cfbe87dba9d58a4f1f4459661b4b0d5d80962c56 (6 December 2026)
+  File: certificates/certificates.json
+  Licence of that repository: Apache License, Version 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0)
+
+The numbers were copied without a change. The sign convention of the program
+is that of the source. No program code of that repository is in this
+repository.
+
+The folder logs/circle_lean_build contains scripts and logs of a build of the
+Lean 4 files of that repository. It does not contain the Lean files.

@@ -1,0 +1,6 @@
+This repository has two licences:
+
+- The paper (`paper/main.tex`, `paper/main.pdf`) is licensed under the Creative Commons
+  Attribution 4.0 International License (CC BY 4.0; see `LICENSE-CC-BY-4.0`).
+- The programs (`src/`) and all other files of this repository are licensed under the
+  MIT License (see `LICENSE-MIT`).

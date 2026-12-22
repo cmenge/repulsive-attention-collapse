@@ -1,0 +1,29 @@
+Positive control at beta = -2/3: starts with a mirror symmetry (x -> -x with an exchange of tokens).
+Theory of the report: the short gap is between the clusters 1 and 2; the state goes to the triangle;
+rho(t) t 3c -> 1 with 3c = 0.411186; cos(3 phi) = -1.
+n = 3, isosceles, short gap
+           t            rho     rho t 3c   cos(3 phi)         zmax |mean e^ix|
+          10   8.293328e-02     0.341010    -1.000000    0.000e+00  1.935e-02
+         100   2.069581e-02     0.850983    -1.000000    0.000e+00  4.866e-03
+        1000   2.396581e-03     0.985441    -1.000000    0.000e+00  5.647e-04
+       10000   2.429101e-04     0.998813    -1.000000    0.000e+00  5.725e-05
+      100000   2.431770e-05     0.999910    -1.000000    0.000e+00  5.732e-06
+n = 6, mirror start, short gap
+           t            rho     rho t 3c   cos(3 phi)         zmax |mean e^ix|
+          10   6.461790e-02     0.265700    -1.000000    8.227e-03  1.512e-02
+         100   1.930861e-02     0.793943    -1.000000    8.873e-09  4.541e-03
+        1000   2.376625e-03     0.977235    -1.000000    9.002e-17  5.600e-04
+       10000   2.427033e-04     0.997963    -1.000000    9.928e-17  5.720e-05
+      100000   2.431562e-05     0.999825    -1.000000    1.043e-16  5.731e-06
+n = 12, mirror start, short gap
+           t            rho     rho t 3c   cos(3 phi)         zmax |mean e^ix|
+          10   6.447211e-02     0.265100    -1.000000    1.374e-02  1.509e-02
+         100   1.930393e-02     0.793751    -1.000000    1.481e-08  4.540e-03
+        1000   2.376553e-03     0.977206    -1.000000    1.317e-16  5.600e-04
+       10000   2.427026e-04     0.997960    -1.000000    1.193e-16  5.720e-05
+      100000   2.431561e-05     0.999825    -1.000000    2.019e-16  5.731e-06
+n = 6, mirror start, long gap (must leave)
+           t            rho     rho t 3c   cos(3 phi)         zmax |mean e^ix|
+          10   1.415719e-01     0.582124     1.000000    8.927e-03  3.392e-02
+         100  the state is not near a triangle; |mean e^ix| = 1.000000000000
+python3 $P control  26.39s user 0.10s system 98% cpu 26.949 total
